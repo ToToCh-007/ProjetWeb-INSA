@@ -10,11 +10,6 @@ html, body {
 }
 
 body {
-    background-image: url("../asset/imagemenu.webp");
-    background-size: cover;
-    background-repeat: no-repeat;
-    background-position: center;
-    background-attachment: fixed;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -28,18 +23,10 @@ body {
     align-items: center;
     justify-content: center;
     overflow: hidden;
-}
-
-.page::before {
-    content: "";
-    position: absolute;
-    inset: 0;
     background-image: url("../asset/imagemenu.webp");
     background-size: cover;
+    background-repeat: no-repeat;
     background-position: center;
-    filter: blur(10px);
-    transform: scale(1.08);
-    z-index: 0;
 }
 
 .blur-overlay {
