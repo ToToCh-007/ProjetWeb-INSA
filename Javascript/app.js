@@ -10,9 +10,7 @@ if (playButton && overlay) {
 
         if (menuMusic) {
             menuMusic.volume = 0.25;
-            menuMusic.play().catch(() => {
-                console.log('Lecture audio bloquée jusqu\'à une interaction utilisateur.');
-            });
+            menuMusic.play();
         }
     });
 }
