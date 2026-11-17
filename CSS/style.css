@@ -51,8 +51,9 @@ body {
 }
 
 .play-button {
-    border-block: 10px ;
-    border-block-color: #7a6600 ;
+    border: 1px ;
+    border-color: #7a6600 ;
+    border-radius: 6px;
     padding: 18px 30px;
     font-size: 3rem;
     font-weight: bold;
