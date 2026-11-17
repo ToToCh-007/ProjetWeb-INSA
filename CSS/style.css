@@ -50,16 +50,34 @@ body {
     pointer-events: none;
 }
 
+.menu-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    text-align: center;
+}
+
+.game-title {
+    margin: 0;
+    font-size: 15rem;
+    font-weight: bold;
+    color: #000000;
+    text-shadow: 0 4px 12px rgba(184, 11, 11, 0.6);
+    letter-spacing: 2px;
+}
+
 .play-button {
-    border: 1px ;
-    border-color: #7a6600 ;
+    border: 1px;
+    border-color: #7a6600;
     border-radius: 6px;
     padding: 18px 30px;
     font-size: 3rem;
     font-weight: bold;
     font-family: 'PoliceChine', Arial, sans-serif;
-    color: #403500;
-    background: #ffd500;
+    color: #000000;
+    background: #ba0047;
 }
 
 @font-face {
