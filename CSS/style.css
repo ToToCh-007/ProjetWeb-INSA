@@ -1,5 +1,5 @@
 body {
-    background-image: url('./asset/imagemenu.webp');
+    background-image: url("./asset/imagemenu.webp");
     background-size: cover;       /* L'image s'adapte pour remplir tout l'écran */
     background-repeat: no-repeat; /* Évite que l'image ne se répète en mosaïque */
     background-position: center;  /* Centre l'image */
