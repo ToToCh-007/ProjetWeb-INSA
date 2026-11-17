@@ -30,7 +30,7 @@ body {
     background-position: center;
 }
 
-.blur-overlay {
+.flou {
     position: relative;
     z-index: 1;
     width: 100%;
@@ -44,7 +44,7 @@ body {
     transition: opacity 0.5s ease, visibility 0.5s ease;
 }
 
-.blur-overlay.hidden {
+.flou.hidden {
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
@@ -68,7 +68,7 @@ body {
     letter-spacing: 2px;
 }
 
-.play-button {
+.boiteJouer {
     border: 1px;
     border-color: #7a6600;
     border-radius: 6px;

@@ -1,12 +1,12 @@
 console.log("ya");
 
-const overlay = document.getElementById('blurOverlay');
-const playButton = document.getElementById('playButton');
+const flou = document.getElementById('idflou');
+const bouttonJouer = document.getElementById('idbouttonJouer');
 const menuMusic = document.getElementById('menuMusic');
 
-if (playButton && overlay) {
-    playButton.addEventListener('click', () => {
-        overlay.classList.add('hidden');
+if (bouttonJouer && flou) {
+    bouttonJouer.addEventListener('click', () => {
+        flou.classList.add('hidden');
 
         if (menuMusic) {
             menuMusic.volume = 0.25;
