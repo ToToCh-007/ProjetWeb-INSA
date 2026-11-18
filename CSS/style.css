@@ -41,7 +41,13 @@ body {
     background: rgba(0, 0, 0, 0.18);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
-    transition: opacity 0.5s ease, visibility 0.5s ease;
+    transition: background-color 0.5s ease, backdrop-filter 0.5s ease;
+}
+
+.flou.sans-flou {
+    background: transparent;
+    backdrop-filter: blur(0);
+    -webkit-backdrop-filter: blur(0);
 }
 
 .flou.hidden {
@@ -59,6 +65,10 @@ body {
     text-align: center;
 }
 
+[hidden] {
+    display: none !important;
+}
+
 .game-title {
     margin: 0;
     font-size: 15rem;
@@ -68,7 +78,8 @@ body {
     letter-spacing: 2px;
 }
 
-.boiteJouer {
+.boiteJouer,
+.menu-button {
     border: 1px;
     border-color: #7a6600;
     border-radius: 6px;
@@ -78,6 +89,65 @@ body {
     font-family: 'PoliceChine', Arial, sans-serif;
     color: #000000;
     background: #ba0047;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.menu-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+}
+
+.settings-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    padding: 20px;
+    color: #ffffff;
+    background: rgba(0, 0, 0, 0.75);
+    border-radius: 8px;
+}
+
+.settings-panel h2 {
+    margin: 0;
+}
+
+.volume-setting,
+.key-settings {
+    display: grid;
+    grid-template-columns: auto auto;
+    align-items: center;
+    gap: 10px 16px;
+}
+
+.volume-setting {
+    display: flex;
+    flex-direction: column;
+}
+
+.key-button {
+    min-width: 64px;
+    padding: 8px 12px;
+    font: inherit;
+    cursor: pointer;
+}
+
+.key-help {
+    margin: 0;
+}
+
+@media (max-width: 700px) {
+    .game-title {
+        font-size: clamp(4rem, 20vw, 8rem);
+    }
+
+    .boiteJouer,
+    .menu-button {
+        font-size: 2rem;
+    }
 }
 
 @font-face {

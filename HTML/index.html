@@ -12,6 +12,25 @@
 			<div class="menu-content">
 				<h1 class="game-title">Mifan Race</h1>
 				<button id="idbouttonJouer" class="boiteJouer" type="button">JOUER</button>
+				<div id="menuActions" class="menu-actions" hidden>
+					<a class="menu-button" href="./jeu.html">Conduire</a>
+					<button id="settingsButton" class="menu-button" type="button">Paramètres</button>
+				</div>
+				<section id="settingsPanel" class="settings-panel" aria-labelledby="settingsTitle" hidden>
+					<h2 id="settingsTitle">Paramètres</h2>
+					<label class="volume-setting" for="musicVolume">
+						Volume de la musique
+						<input id="musicVolume" type="range" min="0" max="1" step="0.01">
+					</label>
+					<div class="key-settings">
+						<span>Déplacement gauche</span>
+						<button class="key-button" type="button" data-direction="left"></button>
+						<span>Déplacement droite</span>
+						<button class="key-button" type="button" data-direction="right"></button>
+					</div>
+					<p id="keyHelp" class="key-help" aria-live="polite">Cliquez sur une touche pour la modifier.</p>
+					<button id="closeSettings" class="menu-button" type="button">Retour</button>
+				</section>
 			</div>
 		</div>
 	</div>
