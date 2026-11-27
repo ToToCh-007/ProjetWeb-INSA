@@ -8,7 +8,7 @@ const volumeToggle = document.getElementById('volumeToggle');
 const volumeToggleIcon = volumeToggle ? volumeToggle.querySelector('img') : null;
 const scoreValue = document.getElementById('scoreValue');
 const gameCar = document.querySelector('.game-car');
-const lanePositions = [29, 43, 57, 71.5];
+const lanePositions = [40, 43, 57, 71.5];
 
 let isMuted = localStorage.getItem('soundMuted') === 'true';
 
