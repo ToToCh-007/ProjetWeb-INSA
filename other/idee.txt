@@ -6,3 +6,20 @@ décort asiatique
 Bruit FAH quand le joueur perd
 différent niveaux avec un score à atteindre
 bonus avec du riz multiplacteur de score
+
+Plongez au cœur de la Chine impériale et de ses rizières dorées dans Mifan Race.
+
+Ce jeu vidéo a été imaginé, conçu et développé par :
+
+Anton Dorcier
+
+Thomas Prud'homme
+
+Maé Girault
+
+À propos du projet
+Mifan Race a vu le jour dans le cadre de notre évaluation en programmation web à l'INSA Toulouse. De la modélisation des décors inspirés de la culture chinoise jusqu'à la programmation des mécaniques de course, chaque grain de riz de ce projet a été cultivé avec passion.
+
+Un grand merci à nos enseignants pour leur accompagnement, ainsi qu'à vous d'avoir pris le départ de cette course !
+
+Bon appétit et bonne route sur les pistes de Mifan Race !
