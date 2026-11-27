@@ -38,16 +38,10 @@ body {
 }
 
 .game-road {
-    position: absolute;
-    top: calc(-1 * var(--road-tile-height, 0px));
-    left: 0;
+    display: block;
     width: 100%;
-    height: calc(100% + var(--road-tile-height, 0px));
-    background-image: url("../asset/route.jpg");
-    background-repeat: repeat-y;
-    background-position: 0 0;
-    background-size: 100% var(--road-tile-height, auto);
-    will-change: transform;
+    height: 100%;
+    object-fit: cover;
 }
 
 .game-lives {
@@ -78,24 +72,8 @@ body {
     min-width: 160px;
     max-width: 320px;
     height: auto;
-    transform: translateX(-50%) rotate(var(--car-tilt, 0deg));
-    transition: left 180ms ease-in-out, transform 140ms ease-out;
-    animation: car-rumble 0.22s ease-in-out infinite alternate;
-}
-
-@keyframes car-rumble {
-    from {
-        bottom: 6%;
-    }
-    to {
-        bottom: calc(6% + 2px);
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .game-car {
-        animation: none;
-    }
+    transform: translateX(-50%);
+    transition: left 180ms ease-in-out;
 }
 
 .game-score,
@@ -233,19 +211,17 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 60px;
-    height: 60px;
-    padding: 8px;
-    background: rgba(255, 255, 255, 0.78);
-    border: 2px solid rgba(0, 0, 0, 0.35);
-    border-radius: 10px;
+    width: 76px;
+    height: 76px;
+    padding: 0;
+    background: transparent;
+    border: none;
     cursor: pointer;
-    transition: background-color 0.2s ease, transform 0.2s ease;
+    transition: transform 0.2s ease;
 }
 
 .volume-button:hover {
-    background: rgba(255, 255, 255, 0.95);
-    transform: scale(1.05);
+    transform: scale(1.08);
 }
 
 .volume-button img {
@@ -253,6 +229,37 @@ body {
     height: 100%;
     object-fit: contain;
     pointer-events: none;
+    filter: brightness(0) invert(1) drop-shadow(0 2px 6px rgba(0, 0, 0, 0.7));
+}
+
+.credits-page {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
+    background: #000000;
+}
+
+.credits-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.back-button {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    z-index: 3;
+    padding: 10px 18px;
+    font-size: 2rem;
+    font-weight: bold;
+    color: #000000;
+    background: #ba0047;
+    border: 1px solid #7a6600;
+    border-radius: 6px;
+    text-decoration: none;
 }
 
 @media (max-width: 700px) {
@@ -266,8 +273,8 @@ body {
     }
 
     .volume-button {
-        width: 48px;
-        height: 48px;
+        width: 60px;
+        height: 60px;
         bottom: 14px;
         left: 14px;
     }
