@@ -217,11 +217,6 @@ body {
     background: transparent;
     border: none;
     cursor: pointer;
-    transition: transform 0.2s ease;
-}
-
-.volume-button:hover {
-    transform: scale(1.08);
 }
 
 .volume-button img {
