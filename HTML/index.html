@@ -14,9 +14,17 @@
 				<button id="idbouttonJouer" class="boiteJouer" type="button">JOUER</button>
 				<div id="menuActions" class="menu-actions" hidden>
 					<a class="menu-button" href="./jeu.html">Conduire</a>
+					<details class="rules-panel">
+						<summary class="menu-button">Règles</summary>
+						<p>Déplacez-vous horizontalement et évitez les shurikens qui apparaissent sur la route. Vous avez 4 points de vie : ne crevez pas vos 4 pneus !</p>
+						<button id="closeRules" class="menu-button rules-close" type="button">Compris !</button>
+					</details>
 				</div>
 			</div>
 		</div>
+		<button id="volumeToggle" class="volume-button" type="button" aria-label="Couper le son" aria-pressed="false">
+			<img src="../asset/sonActive.png" alt="Son activé">
+		</button>
 	</div>
 
 	<audio id="menuMusic" src="../music/menu.mp3" loop></audio>
