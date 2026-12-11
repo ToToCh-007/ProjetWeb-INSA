@@ -91,32 +91,110 @@ if (scoreValue || gameScreen) {
         );
     };
 
+    const saveRecentScore = (finalScore) => {
+        const storageKey = 'recentScores';
+        let scores = [];
+        try {
+            const raw = localStorage.getItem(storageKey);
+            const parsed = raw ? JSON.parse(raw) : [];
+            if (Array.isArray(parsed)) {
+                scores = parsed
+                    .map((entry) => (typeof entry === 'number' ? entry : entry && typeof entry.score === 'number' ? entry.score : null))
+                    .filter((value) => value !== null);
+            }
+        } catch {
+            scores = [];
+        }
+
+        scores.unshift(finalScore);
+        scores = scores.slice(0, 5);
+
+        try {
+            localStorage.setItem(storageKey, JSON.stringify(scores));
+        } catch {
+            // Ignore storage quota/availability errors
+        }
+
+        return scores;
+    };
+
     const showGameOver = () => {
         if (!gameScreen) return;
+
+        const recentScores = saveRecentScore(displayedScore);
 
         const overlay = document.createElement('div');
         overlay.className = 'game-over-overlay';
         overlay.setAttribute('role', 'dialog');
         overlay.setAttribute('aria-modal', 'true');
-        overlay.innerHTML = `
-            <div class="game-over-box">
-                <h2>Perdu !</h2>
-                <p>Score final : ${displayedScore.toLocaleString('fr-FR')}</p>
-                <div class="game-over-actions">
-                    <button class="game-over-button" type="button" id="retryButton">Rejouer</button>
-                    <a class="game-over-button" href="./index.html">Menu</a>
-                </div>
-            </div>
-        `;
+
+        const box = document.createElement('div');
+        box.className = 'game-over-box';
+
+        const heading = document.createElement('h2');
+        heading.textContent = 'Perdu !';
+
+        const finalScoreText = document.createElement('p');
+        finalScoreText.textContent = `Score final : ${displayedScore.toLocaleString('fr-FR')}`;
+
+        const boardTitle = document.createElement('h3');
+        boardTitle.className = 'score-board-title';
+        boardTitle.textContent = 'Derniers scores';
+
+        const table = document.createElement('table');
+        table.className = 'score-table';
+
+        const thead = document.createElement('thead');
+        const headerRow = document.createElement('tr');
+        ['#', 'Score'].forEach((label) => {
+            const th = document.createElement('th');
+            th.textContent = label;
+            headerRow.appendChild(th);
+        });
+        thead.appendChild(headerRow);
+        table.appendChild(thead);
+
+        const tbody = document.createElement('tbody');
+        recentScores.forEach((value, index) => {
+            const row = document.createElement('tr');
+            if (index === 0) {
+                row.className = 'is-current';
+            }
+
+            const rankCell = document.createElement('td');
+            rankCell.textContent = String(index + 1);
+
+            const scoreCell = document.createElement('td');
+            scoreCell.textContent = value.toLocaleString('fr-FR');
+
+            row.append(rankCell, scoreCell);
+            tbody.appendChild(row);
+        });
+        table.appendChild(tbody);
+
+        const actions = document.createElement('div');
+        actions.className = 'game-over-actions';
+
+        const retryButton = document.createElement('button');
+        retryButton.className = 'game-over-button';
+        retryButton.type = 'button';
+        retryButton.id = 'retryButton';
+        retryButton.textContent = 'Rejouer';
+        retryButton.addEventListener('click', () => {
+            window.location.reload();
+        });
+
+        const menuLink = document.createElement('a');
+        menuLink.className = 'game-over-button';
+        menuLink.href = './index.html';
+        menuLink.textContent = 'Menu';
+
+        actions.append(retryButton, menuLink);
+        box.append(heading, finalScoreText, boardTitle, table, actions);
+        overlay.appendChild(box);
         gameScreen.appendChild(overlay);
 
-        const retryButton = overlay.querySelector('#retryButton');
-        if (retryButton) {
-            retryButton.addEventListener('click', () => {
-                window.location.reload();
-            });
-            retryButton.focus();
-        }
+        retryButton.focus();
     };
 
     const loseLife = () => {
