@@ -8,14 +8,22 @@ const gameCar = document.querySelector('.game-car');
 const lanePositions = [40, 47, 54, 61.5];
 
 let isGameOver = false;
+let resetCarPosition = null;
 
 if (gameCar) {
-    let currentLane = Number(gameCar.dataset.laneIndex);
-    if (!Number.isInteger(currentLane) || currentLane < 0 || currentLane >= lanePositions.length) {
-        currentLane = lanePositions.length - 1;
-    }
+    const parsedInitialLane = Number(gameCar.dataset.laneIndex);
+    const initialLane = Number.isInteger(parsedInitialLane) && parsedInitialLane >= 0 && parsedInitialLane < lanePositions.length
+        ? parsedInitialLane
+        : lanePositions.length - 1;
+    let currentLane = initialLane;
 
-    gameCar.style.left = `${lanePositions[currentLane]}%`;
+    resetCarPosition = () => {
+        currentLane = initialLane;
+        gameCar.style.left = `${lanePositions[currentLane]}%`;
+        gameCar.classList.remove('is-hit');
+    };
+
+    resetCarPosition();
 
     document.addEventListener('keydown', (event) => {
         if (isGameOver) return;
@@ -45,11 +53,13 @@ if (scoreValue || gameScreen) {
     let spawnTimer = 0.6;
     let riceSpawnTimer = 9 + Math.random() * 6;
     let hitFeedbackTimeoutId = null;
-    const lifeIcons = gameLives ? Array.from(gameLives.querySelectorAll('img')) : [];
-    let lives = lifeIcons.length || 4;
+    const initialLives = gameLives ? gameLives.querySelectorAll('img').length || 4 : 4;
+    let lifeIcons = gameLives ? Array.from(gameLives.querySelectorAll('img')) : [];
+    let lives = initialLives;
     const shurikens = [];
     const riceBowls = [];
     const activeRiceBonuses = [];
+    let sessionScores = [];
 
     const updateMultiplierDisplay = () => {
         const currentMultiplier = 1 + activeRiceBonuses.length;
@@ -92,31 +102,57 @@ if (scoreValue || gameScreen) {
     };
 
     const saveBestScore = (finalScore) => {
-        const storageKey = 'recentScores';
-        let scores = [];
-        try {
-            const raw = localStorage.getItem(storageKey);
-            const parsed = raw ? JSON.parse(raw) : [];
-            if (Array.isArray(parsed)) {
-                scores = parsed
-                    .map((entry) => (typeof entry === 'number' ? entry : entry && typeof entry.score === 'number' ? entry.score : null))
-                    .filter((value) => value !== null);
+        sessionScores.push(finalScore);
+        sessionScores.sort((a, b) => b - a);
+        sessionScores = sessionScores.slice(0, 5);
+        return sessionScores;
+    };
+
+    const resetGame = (overlay) => {
+        if (overlay) {
+            overlay.remove();
+        }
+
+        shurikens.forEach((item) => item.element.remove());
+        shurikens.length = 0;
+
+        riceBowls.forEach((item) => item.element.remove());
+        riceBowls.length = 0;
+
+        activeRiceBonuses.length = 0;
+        window.clearTimeout(hitFeedbackTimeoutId);
+
+        score = 0;
+        displayedScore = 0;
+        scoreRate = 5;
+        spawnTimer = 0.6;
+        riceSpawnTimer = 9 + Math.random() * 6;
+        lives = initialLives;
+        isGameOver = false;
+
+        if (scoreValue) {
+            scoreValue.textContent = '0';
+        }
+
+        if (gameLives) {
+            gameLives.innerHTML = '';
+            lifeIcons = [];
+            for (let i = 0; i < initialLives; i += 1) {
+                const img = document.createElement('img');
+                img.src = '../asset/pneu.png';
+                gameLives.appendChild(img);
+                lifeIcons.push(img);
             }
-        } catch {
-            scores = [];
+            gameLives.setAttribute('aria-label', `${lives} pneus de vie restants`);
         }
 
-        scores.push(finalScore);
-        scores.sort((a, b) => b - a);
-        scores = scores.slice(0, 5);
-
-        try {
-            localStorage.setItem(storageKey, JSON.stringify(scores));
-        } catch {
-            // Ignore storage quota/availability errors
+        if (resetCarPosition) {
+            resetCarPosition();
         }
 
-        return scores;
+        updateMultiplierDisplay();
+        previousTime = performance.now();
+        window.requestAnimationFrame(updateGame);
     };
 
     const showGameOver = () => {
@@ -184,7 +220,7 @@ if (scoreValue || gameScreen) {
         retryButton.id = 'retryButton';
         retryButton.textContent = 'Rejouer';
         retryButton.addEventListener('click', () => {
-            window.location.reload();
+            resetGame(overlay);
         });
 
         const menuLink = document.createElement('a');
