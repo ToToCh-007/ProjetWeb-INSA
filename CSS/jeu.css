@@ -14,6 +14,10 @@ body {
 }
 
 
+[hidden] {
+    display: none !important;
+}
+
 .game-screen {
     position: relative;
     width: 100%;
@@ -141,6 +145,20 @@ body {
     will-change: transform;
 }
 
+.game-rice {
+    position: absolute;
+    top: 0;
+    z-index: 2;
+    width: 5.5vw;
+    min-width: 38px;
+    max-width: 88px;
+    height: auto;
+    pointer-events: none;
+    user-select: none;
+    will-change: transform;
+    filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.75));
+}
+
 .game-score,
 .game-multiplier {
     position: absolute;
@@ -160,6 +178,20 @@ body {
 
 .game-multiplier {
     bottom: 20px;
+}
+
+.game-bonus-timer {
+    position: absolute;
+    right: 20px;
+    bottom: 96px;
+    z-index: 1;
+    padding: 10px 16px;
+    color: #ffd700;
+    font-size: 1.6rem;
+    font-weight: bold;
+    background: rgba(0, 0, 0, 0.78);
+    border: 2px solid #ffd700;
+    border-radius: 8px;
 }
 
 .volume-button {

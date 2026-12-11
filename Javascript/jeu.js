@@ -1,4 +1,6 @@
 const scoreValue = document.getElementById('scoreValue');
+const multiplierValue = document.getElementById('multiplierValue');
+const bonusTimer = document.getElementById('bonusTimer');
 const gameScreen = document.querySelector('.game-screen');
 const gameLives = document.querySelector('.game-lives');
 const gameCar = document.querySelector('.game-car');
@@ -40,10 +42,32 @@ if (scoreValue || gameScreen) {
     let scoreRate = 5;
     let previousTime = performance.now();
     let spawnTimer = 0.6;
+    let riceSpawnTimer = 9 + Math.random() * 6;
     let hitFeedbackTimeoutId = null;
     const lifeIcons = gameLives ? Array.from(gameLives.querySelectorAll('img')) : [];
     let lives = lifeIcons.length || 4;
     const shurikens = [];
+    const riceBowls = [];
+    const activeRiceBonuses = [];
+
+    const updateMultiplierDisplay = () => {
+        const currentMultiplier = 1 + activeRiceBonuses.length;
+        if (multiplierValue) {
+            multiplierValue.textContent = String(currentMultiplier);
+        }
+
+        if (bonusTimer) {
+            if (activeRiceBonuses.length > 0) {
+                const maxRemaining = Math.max(...activeRiceBonuses);
+                bonusTimer.textContent = `Bonus riz : ${maxRemaining.toFixed(1)}s`;
+                bonusTimer.hidden = false;
+            } else {
+                bonusTimer.hidden = true;
+            }
+        }
+    };
+
+    updateMultiplierDisplay();
 
     const hasCollision = (carElement, obstacleElement) => {
         const carRect = carElement.getBoundingClientRect();
@@ -127,7 +151,10 @@ if (scoreValue || gameScreen) {
 
         const availableLanes = lanePositions
             .map((_, index) => index)
-            .filter((laneIndex) => !shurikens.some((item) => item.laneIndex === laneIndex && item.y < 140));
+            .filter((laneIndex) => (
+                !shurikens.some((item) => item.laneIndex === laneIndex && item.y < 140) &&
+                !riceBowls.some((item) => item.laneIndex === laneIndex && item.y < 160)
+            ));
 
         const candidateLanes = availableLanes.length > 0
             ? availableLanes
@@ -156,17 +183,62 @@ if (scoreValue || gameScreen) {
         });
     };
 
+    const spawnRiceBowl = (fallSpeed) => {
+        if (!gameScreen) return;
+
+        const availableLanes = lanePositions
+            .map((_, index) => index)
+            .filter((laneIndex) => (
+                !shurikens.some((item) => item.laneIndex === laneIndex && item.y < 180) &&
+                !riceBowls.some((item) => item.laneIndex === laneIndex && item.y < 180)
+            ));
+
+        if (availableLanes.length === 0) return;
+
+        const laneIndex = availableLanes[Math.floor(Math.random() * availableLanes.length)];
+        const element = document.createElement('img');
+        element.src = '../asset/riz.png';
+        element.alt = '';
+        element.className = 'game-rice';
+        element.dataset.laneIndex = String(laneIndex);
+        element.style.left = `${lanePositions[laneIndex]}%`;
+
+        const startY = -90;
+        element.style.transform = `translate(-50%, ${startY}px)`;
+        gameScreen.appendChild(element);
+
+        riceBowls.push({
+            element,
+            laneIndex,
+            y: startY,
+            speed: fallSpeed * 0.85
+        });
+    };
+
     const updateGame = (currentTime) => {
         if (isGameOver) return;
 
         const elapsedSeconds = Math.min((currentTime - previousTime) / 1000, 0.1);
         previousTime = currentTime;
 
+        if (activeRiceBonuses.length > 0) {
+            for (let i = activeRiceBonuses.length - 1; i >= 0; i -= 1) {
+                activeRiceBonuses[i] -= elapsedSeconds;
+                if (activeRiceBonuses[i] <= 0) {
+                    activeRiceBonuses.splice(i, 1);
+                }
+            }
+            updateMultiplierDisplay();
+        }
+
+        const currentMultiplier = 1 + activeRiceBonuses.length;
+
         if (scoreValue) {
-            score += scoreRate * elapsedSeconds;
+            score += scoreRate * currentMultiplier * elapsedSeconds;
             scoreRate = Math.min(scoreRate + 0.5 * elapsedSeconds, 50);
-            if (displayedScore < Math.floor(score)) {
-                displayedScore += 1;
+            const nextScore = Math.floor(score);
+            if (displayedScore < nextScore) {
+                displayedScore = nextScore;
                 scoreValue.textContent = displayedScore.toLocaleString('fr-FR');
             }
         }
@@ -181,6 +253,12 @@ if (scoreValue || gameScreen) {
             if (spawnTimer <= 0) {
                 spawnShuriken(fallSpeed);
                 spawnTimer = spawnInterval;
+            }
+
+            riceSpawnTimer -= elapsedSeconds;
+            if (riceSpawnTimer <= 0) {
+                spawnRiceBowl(fallSpeed);
+                riceSpawnTimer = 10 + Math.random() * 8;
             }
 
             for (let i = shurikens.length - 1; i >= 0; i -= 1) {
@@ -200,6 +278,25 @@ if (scoreValue || gameScreen) {
                 if (shuriken.y > screenHeight + 100) {
                     shuriken.element.remove();
                     shurikens.splice(i, 1);
+                }
+            }
+
+            for (let i = riceBowls.length - 1; i >= 0; i -= 1) {
+                const rice = riceBowls[i];
+                rice.y += rice.speed * elapsedSeconds;
+                rice.element.style.transform = `translate(-50%, ${rice.y}px)`;
+
+                if (gameCar && hasCollision(gameCar, rice.element)) {
+                    rice.element.remove();
+                    riceBowls.splice(i, 1);
+                    activeRiceBonuses.push(10);
+                    updateMultiplierDisplay();
+                    continue;
+                }
+
+                if (rice.y > screenHeight + 100) {
+                    rice.element.remove();
+                    riceBowls.splice(i, 1);
                 }
             }
         }
