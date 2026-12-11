@@ -2,6 +2,9 @@ const flou = document.getElementById('idflou');
 const bouttonJouer = document.getElementById('idbouttonJouer');
 const menuMusic = document.getElementById('menuMusic');
 const menuActions = document.getElementById('menuActions');
+const playerForm = document.getElementById('playerForm');
+const playerPseudoInput = document.getElementById('playerPseudo');
+const pseudoError = document.getElementById('pseudoError');
 const rulesPanel = document.querySelector('.rules-panel');
 const closeRules = document.getElementById('closeRules');
 const volumeToggle = document.getElementById('volumeToggle');
@@ -81,6 +84,48 @@ if (closeRules && rulesPanel) {
     closeRules.addEventListener('click', () => {
         rulesPanel.open = false;
         rulesPanel.querySelector('summary').focus();
+    });
+}
+
+function validerPseudo(texte) {
+    const pseudoNettoye = String(texte).trim();
+
+    if (pseudoNettoye.length < 2 || pseudoNettoye.length > 15) {
+        return { valide: false, message: 'Le pseudo doit contenir entre 2 et 15 caractères.' };
+    }
+
+    const formatValide = /^[a-zA-Z0-9À-ÿ _-]+$/;
+    if (!formatValide.test(pseudoNettoye)) {
+        return { valide: false, message: 'Utilise uniquement des lettres, chiffres, espaces, - ou _.' };
+    }
+
+    const pseudoFormate = pseudoNettoye.charAt(0).toUpperCase() + pseudoNettoye.slice(1);
+    return { valide: true, valeur: pseudoFormate };
+}
+
+if (playerForm && playerPseudoInput && pseudoError) {
+    const ancienPseudo = sessionStorage.getItem('playerPseudo');
+    if (ancienPseudo) {
+        playerPseudoInput.value = ancienPseudo;
+    }
+
+    playerPseudoInput.addEventListener('input', () => {
+        pseudoError.hidden = true;
+    });
+
+    playerForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const resultat = validerPseudo(playerPseudoInput.value);
+
+        if (!resultat.valide) {
+            pseudoError.textContent = resultat.message;
+            pseudoError.hidden = false;
+            playerPseudoInput.focus();
+        } else {
+            pseudoError.hidden = true;
+            sessionStorage.setItem('playerPseudo', resultat.valeur);
+            window.location.href = './jeu.html';
+        }
     });
 }
 
