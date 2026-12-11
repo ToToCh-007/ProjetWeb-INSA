@@ -74,7 +74,7 @@ function validerPseudo(texte) {
 
 if (formPseudo) {
     const ancienPseudo = sessionStorage.getItem('pseudoJoueur');
-    if (ancienPseudo) {
+    if (ancienPseudo && ancienPseudo !== 'Invité') {
         champPseudo.value = ancienPseudo;
     }
 

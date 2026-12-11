@@ -102,7 +102,13 @@ function majMultiplicateur() {
     affichageMultiplicateur.textContent = String(1 + bonusRiz.length);
 
     if (bonusRiz.length > 0) {
-        const tempsRestant = Math.ceil(Math.max(...bonusRiz));
+        let maxTemps = 0;
+        for (const temps of bonusRiz) {
+            if (temps > maxTemps) {
+                maxTemps = temps;
+            }
+        }
+        const tempsRestant = Math.ceil(maxTemps);
         const texteChrono = String(tempsRestant).padStart(2, '0');
         affichageChrono.textContent = `Bonus riz : ${texteChrono}s`;
         affichageChrono.hidden = false;
@@ -158,9 +164,11 @@ function majRecapScores() {
         const celluleScore = document.createElement('td');
         celluleScore.textContent = ligneScore.score.toLocaleString('fr-FR');
 
-        ligne.append(celluleRang, cellulePseudo, celluleScore);
+        ligne.appendChild(celluleRang);
+        ligne.appendChild(cellulePseudo);
+        ligne.appendChild(celluleScore);
         corpsRecapScores.appendChild(ligne);
-        rang += 1;
+        rang++;
     }
 }
 
@@ -206,7 +214,7 @@ function recommencerPartie(ecranFin) {
         img.src = '../asset/pneu.png';
         zoneVies.appendChild(img);
         iconesVies.push(img);
-        compteur += 1;
+        compteur++;
     }
 
     replacerVoiture();
@@ -276,9 +284,11 @@ function afficherFinPartie() {
         const celluleScore = document.createElement('td');
         celluleScore.textContent = ligneScore.score.toLocaleString('fr-FR');
 
-        ligne.append(celluleRang, cellulePseudo, celluleScore);
+        ligne.appendChild(celluleRang);
+        ligne.appendChild(cellulePseudo);
+        ligne.appendChild(celluleScore);
         corpsTableau.appendChild(ligne);
-        rang += 1;
+        rang++;
     }
     tableau.appendChild(corpsTableau);
     boite.appendChild(tableau);
@@ -299,14 +309,15 @@ function afficherFinPartie() {
     lienMenu.href = './index.html';
     lienMenu.textContent = 'Menu';
 
-    boutonsFin.append(boutonRejouer, lienMenu);
+    boutonsFin.appendChild(boutonRejouer);
+    boutonsFin.appendChild(lienMenu);
     boite.appendChild(boutonsFin);
     ecranFin.appendChild(boite);
     ecranJeu.appendChild(ecranFin);
 }
 
 function perdreVie() {
-    vies -= 1;
+    vies--;
     iconesVies.pop().remove();
 
     voiture.classList.add('touchee');
@@ -321,7 +332,7 @@ function perdreVie() {
 
 function voiesLibres(distanceMin) {
     const libres = [];
-    for (let i = 0; i < voies.length; i += 1) {
+    for (let i = 0; i < voies.length; i++) {
         let occupee = false;
         for (const shuriken of shurikens) {
             if (shuriken.indiceVoie === i && shuriken.y < distanceMin) {
@@ -363,7 +374,7 @@ function boucleJeu(tempsActuel) {
     tempsPrecedent = tempsActuel;
 
     if (bonusRiz.length > 0) {
-        for (let i = bonusRiz.length - 1; i >= 0; i -= 1) {
+        for (let i = bonusRiz.length - 1; i >= 0; i--) {
             bonusRiz[i] -= dt;
             if (bonusRiz[i] <= 0) {
                 bonusRiz.splice(i, 1);
@@ -397,7 +408,7 @@ function boucleJeu(tempsActuel) {
         delaiRiz = 10 + Math.random() * 8;
     }
 
-    for (let i = shurikens.length - 1; i >= 0; i -= 1) {
+    for (let i = shurikens.length - 1; i >= 0; i--) {
         const shuriken = shurikens[i];
         shuriken.mettreAJour(dt);
 
@@ -412,7 +423,7 @@ function boucleJeu(tempsActuel) {
         }
     }
 
-    for (let i = bolsRiz.length - 1; i >= 0; i -= 1) {
+    for (let i = bolsRiz.length - 1; i >= 0; i--) {
         const riz = bolsRiz[i];
         riz.mettreAJour(dt);
 
