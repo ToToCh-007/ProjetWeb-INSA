@@ -1,87 +1,86 @@
 const flou = document.getElementById('idflou');
 const bouttonJouer = document.getElementById('idbouttonJouer');
-const menuMusic = document.getElementById('menuMusic');
-const menuActions = document.getElementById('menuActions');
-const playerForm = document.getElementById('playerForm');
-const playerPseudoInput = document.getElementById('playerPseudo');
-const pseudoError = document.getElementById('pseudoError');
-const rulesPanel = document.querySelector('.rules-panel');
-const closeRules = document.getElementById('closeRules');
-const volumeToggle = document.getElementById('volumeToggle');
-const volumeToggleIcon = volumeToggle ? volumeToggle.querySelector('img') : null;
+const musique = document.getElementById('menuMusic');
+const actionsMenu = document.getElementById('menuActions');
+const formPseudo = document.getElementById('playerForm');
+const champPseudo = document.getElementById('playerPseudo');
+const erreurPseudo = document.getElementById('pseudoError');
+const panneauRegles = document.querySelector('.rules-panel');
+const boutonFermerRegles = document.getElementById('closeRules');
+const boutonVolume = document.getElementById('volumeToggle');
+const iconeVolume = boutonVolume ? boutonVolume.querySelector('img') : null;
 
+let sonCoupe = localStorage.getItem('soundMuted') === 'true';
 
-let isMuted = localStorage.getItem('soundMuted') === 'true';
-
-function applyVolumeState(muted) {
-    if (menuMusic) {
-        menuMusic.volume = 0.25;
-        menuMusic.muted = muted;
+function majSon(coupe) {
+    if (musique) {
+        musique.volume = 0.25;
+        musique.muted = coupe;
     }
 
-    if (volumeToggle && volumeToggleIcon) {
-        volumeToggleIcon.src = muted ? '../asset/sonMute.png' : '../asset/sonActive.png';
-        volumeToggleIcon.alt = muted ? 'Son coupé' : 'Son activé';
+    if (boutonVolume && iconeVolume) {
+        iconeVolume.src = coupe ? '../asset/sonMute.png' : '../asset/sonActive.png';
+        iconeVolume.alt = coupe ? 'Son coupé' : 'Son activé';
     }
 }
 
-applyVolumeState(isMuted);
+majSon(sonCoupe);
 
-if (volumeToggle) {
-    volumeToggle.addEventListener('click', () => {
-        isMuted = !isMuted;
-        localStorage.setItem('soundMuted', String(isMuted));
-        applyVolumeState(isMuted);
+if (boutonVolume) {
+    boutonVolume.addEventListener('click', () => {
+        sonCoupe = !sonCoupe;
+        localStorage.setItem('soundMuted', String(sonCoupe));
+        majSon(sonCoupe);
 
-        if (!isMuted && !bouttonJouer && menuMusic && menuMusic.paused) {
-            menuMusic.play().catch(() => {});
+        if (!sonCoupe && !bouttonJouer && musique && musique.paused) {
+            musique.play().catch(() => {});
         }
     });
 }
 
-if (menuMusic && !bouttonJouer) {
-    const startAutoMusic = () => {
-        menuMusic.play().catch(() => {
-            const unlockAudio = () => {
-                menuMusic.play().catch(() => {});
-            };
-            document.addEventListener('pointerdown', unlockAudio, { once: true });
-            document.addEventListener('keydown', unlockAudio, { once: true });
+if (musique && !bouttonJouer) {
+    function lancerMusique() {
+        musique.play().catch(() => {
+            function debloquerSon() {
+                musique.play().catch(() => {});
+            }
+            document.addEventListener('pointerdown', debloquerSon, { once: true });
+            document.addEventListener('keydown', debloquerSon, { once: true });
         });
-    };
+    }
 
-    startAutoMusic();
+    lancerMusique();
 }
 
 window.addEventListener('storage', (event) => {
     if (event.key === 'soundMuted') {
-        isMuted = event.newValue === 'true';
-        applyVolumeState(isMuted);
+        sonCoupe = event.newValue === 'true';
+        majSon(sonCoupe);
     }
 });
 
-if (bouttonJouer && menuActions && flou) {
+if (bouttonJouer && actionsMenu && flou) {
     bouttonJouer.addEventListener('click', () => {
         bouttonJouer.hidden = true;
-        menuActions.hidden = false;
+        actionsMenu.hidden = false;
         flou.classList.add('sans-flou');
 
-        if (menuMusic) {
-            menuMusic.play();
+        if (musique) {
+            musique.play();
         }
     });
 }
 
-if (rulesPanel && flou) {
-    rulesPanel.addEventListener('toggle', () => {
-        flou.classList.toggle('sans-flou', !rulesPanel.open);
+if (panneauRegles && flou) {
+    panneauRegles.addEventListener('toggle', () => {
+        flou.classList.toggle('sans-flou', !panneauRegles.open);
     });
 }
 
-if (closeRules && rulesPanel) {
-    closeRules.addEventListener('click', () => {
-        rulesPanel.open = false;
-        rulesPanel.querySelector('summary').focus();
+if (boutonFermerRegles && panneauRegles) {
+    boutonFermerRegles.addEventListener('click', () => {
+        panneauRegles.open = false;
+        panneauRegles.querySelector('summary').focus();
     });
 }
 
@@ -101,29 +100,28 @@ function validerPseudo(texte) {
     return { valide: true, valeur: pseudoFormate };
 }
 
-if (playerForm && playerPseudoInput && pseudoError) {
+if (formPseudo && champPseudo && erreurPseudo) {
     const ancienPseudo = sessionStorage.getItem('playerPseudo');
     if (ancienPseudo) {
-        playerPseudoInput.value = ancienPseudo;
+        champPseudo.value = ancienPseudo;
     }
 
-    playerPseudoInput.addEventListener('input', () => {
-        pseudoError.hidden = true;
+    champPseudo.addEventListener('input', () => {
+        erreurPseudo.hidden = true;
     });
 
-    playerForm.addEventListener('submit', (event) => {
+    formPseudo.addEventListener('submit', (event) => {
         event.preventDefault();
-        const resultat = validerPseudo(playerPseudoInput.value);
+        const resultat = validerPseudo(champPseudo.value);
 
         if (!resultat.valide) {
-            pseudoError.textContent = resultat.message;
-            pseudoError.hidden = false;
-            playerPseudoInput.focus();
+            erreurPseudo.textContent = resultat.message;
+            erreurPseudo.hidden = false;
+            champPseudo.focus();
         } else {
-            pseudoError.hidden = true;
+            erreurPseudo.hidden = true;
             sessionStorage.setItem('playerPseudo', resultat.valeur);
             window.location.href = './jeu.html';
         }
     });
 }
-

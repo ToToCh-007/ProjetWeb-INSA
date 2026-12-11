@@ -1,31 +1,30 @@
-const scoreValue = document.getElementById('scoreValue');
-const multiplierValue = document.getElementById('multiplierValue');
-const bonusTimer = document.getElementById('bonusTimer');
-const speedEffect = document.getElementById('speedEffect');
-const gameScreen = document.querySelector('.game-screen');
-const gameLives = document.querySelector('.game-lives');
-const gameCar = document.querySelector('.game-car');
-const lanePositions = [40, 47, 54, 61.5];
+const affichageScore = document.getElementById('scoreValue');
+const affichageMultiplicateur = document.getElementById('multiplierValue');
+const affichageChrono = document.getElementById('bonusTimer');
+const effetVitesse = document.getElementById('speedEffect');
+const ecranJeu = document.querySelector('.game-screen');
+const zoneVies = document.querySelector('.game-lives');
+const voiture = document.querySelector('.game-car');
+const voies = [40, 47, 54, 61.5];
 
-const playerPseudo = (sessionStorage.getItem('playerPseudo') || 'Joueur').trim();
-let isGameOver = false;
-let currentLane = 0;
+const pseudoJoueur = (sessionStorage.getItem('playerPseudo') || 'Joueur').trim();
+let partieFinie = false;
+let voieActuelle = 0;
 
-// Objet personnalisé + prototype pour les éléments qui tombent (shurikens et bols de riz)
-function FallingObject(type, laneIndex, speed) {
+function ObjetRoute(type, indiceVoie, vitesse) {
     this.type = type;
-    this.laneIndex = laneIndex;
-    this.speed = speed;
+    this.indiceVoie = indiceVoie;
+    this.vitesse = vitesse;
     this.y = -90;
-    this.rotation = type === 'shuriken' ? Math.random() * 360 : 0;
-    this.rotationSpeed = type === 'shuriken' ? 360 : 0;
-    this.element = this.createElement();
+    this.angle = type === 'shuriken' ? Math.random() * 360 : 0;
+    this.vitesseRotation = type === 'shuriken' ? 360 : 0;
+    this.element = this.creerElement();
 }
 
-FallingObject.prototype.createElement = function () {
+ObjetRoute.prototype.creerElement = function () {
     const img = document.createElement('img');
     img.alt = '';
-    img.style.left = `${lanePositions[this.laneIndex]}%`;
+    img.style.left = `${voies[this.indiceVoie]}%`;
 
     if (this.type === 'shuriken') {
         img.src = '../asset/shuriken.png';
@@ -35,434 +34,431 @@ FallingObject.prototype.createElement = function () {
         img.className = 'game-rice';
     }
 
-    this.applyPosition(img);
-    gameScreen.appendChild(img);
+    this.appliquerPosition(img);
+    ecranJeu.appendChild(img);
     return img;
 };
 
-FallingObject.prototype.applyPosition = function (imgElement) {
-    const target = imgElement || this.element;
+ObjetRoute.prototype.appliquerPosition = function (imgElement) {
+    const cible = imgElement || this.element;
     if (this.type === 'shuriken') {
-        target.style.transform = `translate(-50%, ${this.y}px) rotate(${this.rotation}deg)`;
+        cible.style.transform = `translate(-50%, ${this.y}px) rotate(${this.angle}deg)`;
     } else {
-        target.style.transform = `translate(-50%, ${this.y}px)`;
+        cible.style.transform = `translate(-50%, ${this.y}px)`;
     }
 };
 
-FallingObject.prototype.update = function (elapsedSeconds) {
-    this.y += this.speed * elapsedSeconds;
-    if (this.rotationSpeed > 0) {
-        this.rotation = (this.rotation + this.rotationSpeed * elapsedSeconds) % 360;
+ObjetRoute.prototype.mettreAJour = function (dt) {
+    this.y += this.vitesse * dt;
+    if (this.vitesseRotation > 0) {
+        this.angle = (this.angle + this.vitesseRotation * dt) % 360;
     }
-    this.applyPosition();
+    this.appliquerPosition();
 };
 
-FallingObject.prototype.isOffScreen = function (screenHeight) {
-    return this.y > screenHeight + 100;
+ObjetRoute.prototype.estHorsEcran = function (hauteurEcran) {
+    return this.y > hauteurEcran + 100;
 };
 
-FallingObject.prototype.remove = function () {
+ObjetRoute.prototype.supprimer = function () {
     this.element.remove();
 };
 
-function resetCarPosition() {
-    if (!gameCar) return;
-    const startLane = Number(gameCar.dataset.laneIndex);
-    if (Number.isInteger(startLane) && startLane >= 0 && startLane < lanePositions.length) {
-        currentLane = startLane;
+function replacerVoiture() {
+    if (!voiture) return;
+    const voieDepart = Number(voiture.dataset.laneIndex);
+    if (Number.isInteger(voieDepart) && voieDepart >= 0 && voieDepart < voies.length) {
+        voieActuelle = voieDepart;
     } else {
-        currentLane = 0;
+        voieActuelle = 0;
     }
-    gameCar.style.left = `${lanePositions[currentLane]}%`;
-    gameCar.classList.remove('is-hit');
+    voiture.style.left = `${voies[voieActuelle]}%`;
+    voiture.classList.remove('is-hit');
 }
 
-if (gameCar) {
-    resetCarPosition();
+if (voiture) {
+    replacerVoiture();
 
     document.addEventListener('keydown', (event) => {
-        if (isGameOver) return;
+        if (partieFinie) return;
 
         if (event.code === 'ArrowLeft') {
             event.preventDefault();
             if (event.repeat) return;
-            currentLane = Math.max(0, currentLane - 1);
-            gameCar.style.left = `${lanePositions[currentLane]}%`;
+            voieActuelle = Math.max(0, voieActuelle - 1);
+            voiture.style.left = `${voies[voieActuelle]}%`;
         } else if (event.code === 'ArrowRight') {
             event.preventDefault();
             if (event.repeat) return;
-            currentLane = Math.min(lanePositions.length - 1, currentLane + 1);
-            gameCar.style.left = `${lanePositions[currentLane]}%`;
+            voieActuelle = Math.min(voies.length - 1, voieActuelle + 1);
+            voiture.style.left = `${voies[voieActuelle]}%`;
         }
     });
 }
 
-if (scoreValue || gameScreen) {
+if (affichageScore || ecranJeu) {
     let score = 0;
-    let displayedScore = 0;
-    let scoreRate = 5;
-    let previousTime = performance.now();
-    let spawnTimer = 0.6;
-    let riceSpawnTimer = 9 + Math.random() * 6;
-    let hitTimeoutId = null;
+    let scoreAffiche = 0;
+    let vitesseScore = 5;
+    let tempsPrecedent = performance.now();
+    let delaiShuriken = 0.6;
+    let delaiRiz = 9 + Math.random() * 6;
+    let chronoChoc = null;
 
-    const initialLives = 4;
-    let lives = initialLives;
-    let lifeIcons = gameLives ? Array.from(gameLives.querySelectorAll('img')) : [];
+    const viesInitiales = 4;
+    let vies = viesInitiales;
+    let iconesVies = zoneVies ? Array.from(zoneVies.querySelectorAll('img')) : [];
 
     const shurikens = [];
-    const riceBowls = [];
-    const activeRiceBonuses = [];
-    let sessionScores = [];
+    const bolsRiz = [];
+    const bonusRiz = [];
+    let scoresSession = [];
 
-    function updateMultiplierDisplay() {
-        const currentMultiplier = 1 + activeRiceBonuses.length;
-        if (multiplierValue) {
-            multiplierValue.textContent = String(currentMultiplier);
+    function majMultiplicateur() {
+        const multiplicateur = 1 + bonusRiz.length;
+        if (affichageMultiplicateur) {
+            affichageMultiplicateur.textContent = String(multiplicateur);
         }
 
-        if (bonusTimer) {
-            if (activeRiceBonuses.length > 0) {
-                const maxRemaining = Math.ceil(Math.max(...activeRiceBonuses));
-                const chronoText = String(maxRemaining).padStart(2, '0');
-                bonusTimer.textContent = `Bonus riz : ${chronoText}s`;
-                bonusTimer.hidden = false;
+        if (affichageChrono) {
+            if (bonusRiz.length > 0) {
+                const tempsRestant = Math.ceil(Math.max(...bonusRiz));
+                const texteChrono = String(tempsRestant).padStart(2, '0');
+                affichageChrono.textContent = `Bonus riz : ${texteChrono}s`;
+                affichageChrono.hidden = false;
             } else {
-                bonusTimer.hidden = true;
+                affichageChrono.hidden = true;
             }
         }
 
-        if (speedEffect) {
-            speedEffect.hidden = activeRiceBonuses.length === 0 || isGameOver;
+        if (effetVitesse) {
+            effetVitesse.hidden = bonusRiz.length === 0 || partieFinie;
         }
     }
 
-    function hasCollision(carElement, obstacleElement) {
-        const carRect = carElement.getBoundingClientRect();
-        const obsRect = obstacleElement.getBoundingClientRect();
+    function aCollision(elVoiture, elObstacle) {
+        const rectVoiture = elVoiture.getBoundingClientRect();
+        const rectObstacle = elObstacle.getBoundingClientRect();
 
-        const carPadX = carRect.width * 0.18;
-        const carPadY = carRect.height * 0.14;
-        const obsPadX = obsRect.width * 0.2;
-        const obsPadY = obsRect.height * 0.2;
+        const margeVoitureX = rectVoiture.width * 0.18;
+        const margeVoitureY = rectVoiture.height * 0.14;
+        const margeObstacleX = rectObstacle.width * 0.2;
+        const margeObstacleY = rectObstacle.height * 0.2;
 
         return (
-            carRect.left + carPadX < obsRect.right - obsPadX &&
-            carRect.right - carPadX > obsRect.left + obsPadX &&
-            carRect.top + carPadY < obsRect.bottom - obsPadY &&
-            carRect.bottom - carPadY > obsRect.top + obsPadY
+            rectVoiture.left + margeVoitureX < rectObstacle.right - margeObstacleX &&
+            rectVoiture.right - margeVoitureX > rectObstacle.left + margeObstacleX &&
+            rectVoiture.top + margeVoitureY < rectObstacle.bottom - margeObstacleY &&
+            rectVoiture.bottom - margeVoitureY > rectObstacle.top + margeObstacleY
         );
     }
 
-    function saveBestScore(finalScore) {
-        sessionScores.push({ pseudo: playerPseudo, score: finalScore });
-        sessionScores.sort((a, b) => b.score - a.score);
-        sessionScores = sessionScores.slice(0, 5);
-        return sessionScores;
+    function enregistrerScore(scoreFinal) {
+        scoresSession.push({ pseudo: pseudoJoueur, score: scoreFinal });
+        scoresSession.sort((a, b) => b.score - a.score);
+        scoresSession = scoresSession.slice(0, 5);
+        return scoresSession;
     }
 
-    function resetGame(overlay) {
-        if (overlay) {
-            overlay.remove();
+    function recommencerPartie(ecranFin) {
+        if (ecranFin) {
+            ecranFin.remove();
         }
 
-        // Boucle for...of pour supprimer tous les objets présents sur la route
-        for (const item of shurikens) {
-            item.remove();
+        for (const shuriken of shurikens) {
+            shuriken.supprimer();
         }
         shurikens.length = 0;
 
-        for (const rice of riceBowls) {
-            rice.remove();
+        for (const riz of bolsRiz) {
+            riz.supprimer();
         }
-        riceBowls.length = 0;
+        bolsRiz.length = 0;
 
-        activeRiceBonuses.length = 0;
-        clearTimeout(hitTimeoutId);
+        bonusRiz.length = 0;
+        clearTimeout(chronoChoc);
 
         score = 0;
-        displayedScore = 0;
-        scoreRate = 5;
-        spawnTimer = 0.6;
-        riceSpawnTimer = 9 + Math.random() * 6;
-        lives = initialLives;
-        isGameOver = false;
+        scoreAffiche = 0;
+        vitesseScore = 5;
+        delaiShuriken = 0.6;
+        delaiRiz = 9 + Math.random() * 6;
+        vies = viesInitiales;
+        partieFinie = false;
 
-        if (scoreValue) {
-            scoreValue.textContent = '0';
+        if (affichageScore) {
+            affichageScore.textContent = '0';
         }
 
-        if (gameLives) {
-            // Boucle while pour vider puis recréer les 4 pneus de vie
-            while (gameLives.firstChild) {
-                gameLives.removeChild(gameLives.firstChild);
+        if (zoneVies) {
+            while (zoneVies.firstChild) {
+                zoneVies.removeChild(zoneVies.firstChild);
             }
-            lifeIcons = [];
-            let count = 0;
-            while (count < initialLives) {
+            iconesVies = [];
+            let compteur = 0;
+            while (compteur < viesInitiales) {
                 const img = document.createElement('img');
                 img.src = '../asset/pneu.png';
-                gameLives.appendChild(img);
-                lifeIcons.push(img);
-                count += 1;
+                zoneVies.appendChild(img);
+                iconesVies.push(img);
+                compteur += 1;
             }
         }
 
-        resetCarPosition();
-        updateMultiplierDisplay();
-        previousTime = performance.now();
-        window.requestAnimationFrame(updateGame);
+        replacerVoiture();
+        majMultiplicateur();
+        tempsPrecedent = performance.now();
+        window.requestAnimationFrame(boucleJeu);
     }
 
-    function showGameOver() {
-        if (!gameScreen) return;
+    function afficherFinPartie() {
+        if (!ecranJeu) return;
 
-        const bestScores = saveBestScore(displayedScore);
+        const meilleursScores = enregistrerScore(scoreAffiche);
 
-        const overlay = document.createElement('div');
-        overlay.className = 'game-over-overlay';
+        const ecranFin = document.createElement('div');
+        ecranFin.className = 'game-over-overlay';
 
-        const box = document.createElement('div');
-        box.className = 'game-over-box';
+        const boite = document.createElement('div');
+        boite.className = 'game-over-box';
 
-        const heading = document.createElement('h2');
-        heading.textContent = 'Perdu !';
-        box.appendChild(heading);
+        const titre = document.createElement('h2');
+        titre.textContent = 'Perdu !';
+        boite.appendChild(titre);
 
-        // Boucle for...in pour afficher le résumé de la partie
         const resumePartie = {
-            Joueur: playerPseudo,
-            'Score final': displayedScore.toLocaleString('fr-FR')
+            Joueur: pseudoJoueur,
+            'Score final': scoreAffiche.toLocaleString('fr-FR')
         };
         for (const cle in resumePartie) {
             const p = document.createElement('p');
             p.textContent = `${cle} : ${resumePartie[cle]}`;
-            box.appendChild(p);
+            boite.appendChild(p);
         }
 
-        const boardTitle = document.createElement('h3');
-        boardTitle.className = 'score-board-title';
-        boardTitle.textContent = 'Meilleurs scores';
-        box.appendChild(boardTitle);
+        const titreTableau = document.createElement('h3');
+        titreTableau.className = 'score-board-title';
+        titreTableau.textContent = 'Meilleurs scores';
+        boite.appendChild(titreTableau);
 
-        const table = document.createElement('table');
-        table.className = 'score-table';
+        const tableau = document.createElement('table');
+        tableau.className = 'score-table';
 
-        const thead = document.createElement('thead');
-        const headerRow = document.createElement('tr');
+        const entete = document.createElement('thead');
+        const ligneEntete = document.createElement('tr');
         const colonnes = ['#', 'Pseudo', 'Score'];
         for (const nomColonne of colonnes) {
             const th = document.createElement('th');
             th.textContent = nomColonne;
-            headerRow.appendChild(th);
+            ligneEntete.appendChild(th);
         }
-        thead.appendChild(headerRow);
-        table.appendChild(thead);
+        entete.appendChild(ligneEntete);
+        tableau.appendChild(entete);
 
-        const tbody = document.createElement('tbody');
-        let highlightedCurrent = false;
+        const corpsTableau = document.createElement('tbody');
+        let dejaSurligne = false;
         let rang = 1;
-        for (const entry of bestScores) {
-            const row = document.createElement('tr');
-            if (!highlightedCurrent && entry.score === displayedScore && entry.pseudo === playerPseudo) {
-                row.className = 'is-current';
-                highlightedCurrent = true;
+        for (const ligneScore of meilleursScores) {
+            const ligne = document.createElement('tr');
+            if (!dejaSurligne && ligneScore.score === scoreAffiche && ligneScore.pseudo === pseudoJoueur) {
+                ligne.className = 'is-current';
+                dejaSurligne = true;
             }
 
-            const rankCell = document.createElement('td');
-            rankCell.textContent = String(rang);
+            const celluleRang = document.createElement('td');
+            celluleRang.textContent = String(rang);
 
-            const pseudoCell = document.createElement('td');
-            pseudoCell.textContent = entry.pseudo;
+            const cellulePseudo = document.createElement('td');
+            cellulePseudo.textContent = ligneScore.pseudo;
 
-            const scoreCell = document.createElement('td');
-            scoreCell.textContent = entry.score.toLocaleString('fr-FR');
+            const celluleScore = document.createElement('td');
+            celluleScore.textContent = ligneScore.score.toLocaleString('fr-FR');
 
-            row.append(rankCell, pseudoCell, scoreCell);
-            tbody.appendChild(row);
+            ligne.append(celluleRang, cellulePseudo, celluleScore);
+            corpsTableau.appendChild(ligne);
             rang += 1;
         }
-        table.appendChild(tbody);
-        box.appendChild(table);
+        tableau.appendChild(corpsTableau);
+        boite.appendChild(tableau);
 
-        const actions = document.createElement('div');
-        actions.className = 'game-over-actions';
+        const boutonsFin = document.createElement('div');
+        boutonsFin.className = 'game-over-actions';
 
-        const retryButton = document.createElement('button');
-        retryButton.className = 'game-over-button';
-        retryButton.type = 'button';
-        retryButton.id = 'retryButton';
-        retryButton.textContent = 'Rejouer';
-        retryButton.addEventListener('click', () => {
-            resetGame(overlay);
+        const boutonRejouer = document.createElement('button');
+        boutonRejouer.className = 'game-over-button';
+        boutonRejouer.type = 'button';
+        boutonRejouer.id = 'retryButton';
+        boutonRejouer.textContent = 'Rejouer';
+        boutonRejouer.addEventListener('click', () => {
+            recommencerPartie(ecranFin);
         });
 
-        const menuLink = document.createElement('a');
-        menuLink.className = 'game-over-button';
-        menuLink.href = './index.html';
-        menuLink.textContent = 'Menu';
+        const lienMenu = document.createElement('a');
+        lienMenu.className = 'game-over-button';
+        lienMenu.href = './index.html';
+        lienMenu.textContent = 'Menu';
 
-        actions.append(retryButton, menuLink);
-        box.appendChild(actions);
-        overlay.appendChild(box);
-        gameScreen.appendChild(overlay);
+        boutonsFin.append(boutonRejouer, lienMenu);
+        boite.appendChild(boutonsFin);
+        ecranFin.appendChild(boite);
+        ecranJeu.appendChild(ecranFin);
 
-        retryButton.focus();
+        boutonRejouer.focus();
     }
 
-    function loseLife() {
-        if (isGameOver) return;
+    function perdreVie() {
+        if (partieFinie) return;
 
-        lives = Math.max(0, lives - 1);
-        const lostTire = lifeIcons.pop();
-        if (lostTire) {
-            lostTire.remove();
+        vies = Math.max(0, vies - 1);
+        const pneuPerdu = iconesVies.pop();
+        if (pneuPerdu) {
+            pneuPerdu.remove();
         }
 
-        if (gameCar) {
-            gameCar.classList.remove('is-hit');
+        if (voiture) {
+            voiture.classList.remove('is-hit');
             setTimeout(() => {
-                if (!isGameOver) {
-                    gameCar.classList.add('is-hit');
+                if (!partieFinie) {
+                    voiture.classList.add('is-hit');
                 }
             }, 10);
-            clearTimeout(hitTimeoutId);
-            hitTimeoutId = setTimeout(() => {
-                gameCar.classList.remove('is-hit');
+            clearTimeout(chronoChoc);
+            chronoChoc = setTimeout(() => {
+                voiture.classList.remove('is-hit');
             }, 600);
         }
 
-        if (lives <= 0) {
-            isGameOver = true;
-            if (speedEffect) {
-                speedEffect.hidden = true;
+        if (vies <= 0) {
+            partieFinie = true;
+            if (effetVitesse) {
+                effetVitesse.hidden = true;
             }
-            showGameOver();
+            afficherFinPartie();
         }
     }
 
-    function getFreeLanes(minDistance) {
-        const freeLanes = [];
-        for (let i = 0; i < lanePositions.length; i += 1) {
-            let occupied = false;
-            for (const item of shurikens) {
-                if (item.laneIndex === i && item.y < minDistance) {
-                    occupied = true;
+    function voiesLibres(distanceMin) {
+        const libres = [];
+        for (let i = 0; i < voies.length; i += 1) {
+            let occupee = false;
+            for (const shuriken of shurikens) {
+                if (shuriken.indiceVoie === i && shuriken.y < distanceMin) {
+                    occupee = true;
                 }
             }
-            for (const rice of riceBowls) {
-                if (rice.laneIndex === i && rice.y < minDistance) {
-                    occupied = true;
+            for (const riz of bolsRiz) {
+                if (riz.indiceVoie === i && riz.y < distanceMin) {
+                    occupee = true;
                 }
             }
-            if (!occupied) {
-                freeLanes.push(i);
+            if (!occupee) {
+                libres.push(i);
             }
         }
-        return freeLanes;
+        return libres;
     }
 
-    function spawnShuriken(fallSpeed) {
-        if (!gameScreen) return;
-        const freeLanes = getFreeLanes(150);
-        const laneIndex = freeLanes.length > 0
-            ? freeLanes[Math.floor(Math.random() * freeLanes.length)]
-            : Math.floor(Math.random() * lanePositions.length);
+    function creerShuriken(vitesseChute) {
+        if (!ecranJeu) return;
+        const libres = voiesLibres(150);
+        const indiceVoie = libres.length > 0
+            ? libres[Math.floor(Math.random() * libres.length)]
+            : Math.floor(Math.random() * voies.length);
 
-        const shuriken = new FallingObject('shuriken', laneIndex, fallSpeed);
+        const shuriken = new ObjetRoute('shuriken', indiceVoie, vitesseChute);
         shurikens.push(shuriken);
     }
 
-    function spawnRiceBowl(fallSpeed) {
-        if (!gameScreen) return;
-        const freeLanes = getFreeLanes(180);
-        if (freeLanes.length === 0) return;
+    function creerBolRiz(vitesseChute) {
+        if (!ecranJeu) return;
+        const libres = voiesLibres(180);
+        if (libres.length === 0) return;
 
-        const laneIndex = freeLanes[Math.floor(Math.random() * freeLanes.length)];
-        const rice = new FallingObject('rice', laneIndex, fallSpeed * 0.85);
-        riceBowls.push(rice);
+        const indiceVoie = libres[Math.floor(Math.random() * libres.length)];
+        const riz = new ObjetRoute('riz', indiceVoie, vitesseChute * 0.85);
+        bolsRiz.push(riz);
     }
 
-    function updateGame(currentTime) {
-        if (isGameOver) return;
+    function boucleJeu(tempsActuel) {
+        if (partieFinie) return;
 
-        const elapsedSeconds = Math.min((currentTime - previousTime) / 1000, 0.1);
-        previousTime = currentTime;
+        const dt = Math.min((tempsActuel - tempsPrecedent) / 1000, 0.1);
+        tempsPrecedent = tempsActuel;
 
-        if (activeRiceBonuses.length > 0) {
-            for (let i = activeRiceBonuses.length - 1; i >= 0; i -= 1) {
-                activeRiceBonuses[i] -= elapsedSeconds;
-                if (activeRiceBonuses[i] <= 0) {
-                    activeRiceBonuses.splice(i, 1);
+        if (bonusRiz.length > 0) {
+            for (let i = bonusRiz.length - 1; i >= 0; i -= 1) {
+                bonusRiz[i] -= dt;
+                if (bonusRiz[i] <= 0) {
+                    bonusRiz.splice(i, 1);
                 }
             }
-            updateMultiplierDisplay();
+            majMultiplicateur();
         }
 
-        const currentMultiplier = 1 + activeRiceBonuses.length;
+        const multiplicateur = 1 + bonusRiz.length;
 
-        if (scoreValue) {
-            score += scoreRate * currentMultiplier * elapsedSeconds;
-            scoreRate = Math.min(scoreRate + 0.5 * elapsedSeconds, 50);
-            const nextScore = Math.floor(score);
-            if (displayedScore < nextScore) {
-                displayedScore = nextScore;
-                scoreValue.textContent = displayedScore.toLocaleString('fr-FR');
+        if (affichageScore) {
+            score += vitesseScore * multiplicateur * dt;
+            vitesseScore = Math.min(vitesseScore + 0.5 * dt, 50);
+            const nouveauScore = Math.floor(score);
+            if (scoreAffiche < nouveauScore) {
+                scoreAffiche = nouveauScore;
+                affichageScore.textContent = scoreAffiche.toLocaleString('fr-FR');
             }
         }
 
-        if (gameScreen) {
-            const screenHeight = gameScreen.clientHeight || window.innerHeight;
-            const speedProgress = (scoreRate - 5) / 45;
-            const fallSpeed = Math.max(screenHeight * 0.45, 320) + Math.max(screenHeight * 0.5, 380) * speedProgress;
-            const spawnInterval = 1.25 - 0.8 * speedProgress;
+        if (ecranJeu) {
+            const hauteurEcran = ecranJeu.clientHeight || window.innerHeight;
+            const progression = (vitesseScore - 5) / 45;
+            const vitesseChute = Math.max(hauteurEcran * 0.45, 320) + Math.max(hauteurEcran * 0.5, 380) * progression;
+            const intervalleShuriken = 1.25 - 0.8 * progression;
 
-            spawnTimer -= elapsedSeconds;
-            if (spawnTimer <= 0) {
-                spawnShuriken(fallSpeed);
-                spawnTimer = spawnInterval;
+            delaiShuriken -= dt;
+            if (delaiShuriken <= 0) {
+                creerShuriken(vitesseChute);
+                delaiShuriken = intervalleShuriken;
             }
 
-            riceSpawnTimer -= elapsedSeconds;
-            if (riceSpawnTimer <= 0) {
-                spawnRiceBowl(fallSpeed);
-                riceSpawnTimer = 10 + Math.random() * 8;
+            delaiRiz -= dt;
+            if (delaiRiz <= 0) {
+                creerBolRiz(vitesseChute);
+                delaiRiz = 10 + Math.random() * 8;
             }
 
             for (let i = shurikens.length - 1; i >= 0; i -= 1) {
                 const shuriken = shurikens[i];
-                shuriken.update(elapsedSeconds);
+                shuriken.mettreAJour(dt);
 
-                if (gameCar && hasCollision(gameCar, shuriken.element)) {
-                    shuriken.remove();
+                if (voiture && aCollision(voiture, shuriken.element)) {
+                    shuriken.supprimer();
                     shurikens.splice(i, 1);
-                    loseLife();
-                    if (isGameOver) return;
-                } else if (shuriken.isOffScreen(screenHeight)) {
-                    shuriken.remove();
+                    perdreVie();
+                    if (partieFinie) return;
+                } else if (shuriken.estHorsEcran(hauteurEcran)) {
+                    shuriken.supprimer();
                     shurikens.splice(i, 1);
                 }
             }
 
-            for (let i = riceBowls.length - 1; i >= 0; i -= 1) {
-                const rice = riceBowls[i];
-                rice.update(elapsedSeconds);
+            for (let i = bolsRiz.length - 1; i >= 0; i -= 1) {
+                const riz = bolsRiz[i];
+                riz.mettreAJour(dt);
 
-                if (gameCar && hasCollision(gameCar, rice.element)) {
-                    rice.remove();
-                    riceBowls.splice(i, 1);
-                    activeRiceBonuses.push(10);
-                    updateMultiplierDisplay();
-                } else if (rice.isOffScreen(screenHeight)) {
-                    rice.remove();
-                    riceBowls.splice(i, 1);
+                if (voiture && aCollision(voiture, riz.element)) {
+                    riz.supprimer();
+                    bolsRiz.splice(i, 1);
+                    bonusRiz.push(10);
+                    majMultiplicateur();
+                } else if (riz.estHorsEcran(hauteurEcran)) {
+                    riz.supprimer();
+                    bolsRiz.splice(i, 1);
                 }
             }
         }
 
-        window.requestAnimationFrame(updateGame);
+        window.requestAnimationFrame(boucleJeu);
     }
 
-    updateMultiplierDisplay();
-    window.requestAnimationFrame(updateGame);
+    majMultiplicateur();
+    window.requestAnimationFrame(boucleJeu);
 }
