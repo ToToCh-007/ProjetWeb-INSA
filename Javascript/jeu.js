@@ -41,6 +41,7 @@ function ObjetRoute(type, indiceVoie, vitesse) {
     this.y = -90;
     this.angle = type === 'shuriken' ? Math.random() * 360 : 0;
     this.element = this.creerElement();
+    this.appliquerPosition();
 }
 
 ObjetRoute.prototype.creerElement = function () {
@@ -62,16 +63,14 @@ ObjetRoute.prototype.creerElement = function () {
     }
 
     ecranJeu.appendChild(img);
-    this.appliquerPosition(img);
     return img;
 };
 
-ObjetRoute.prototype.appliquerPosition = function (imgElement) {
-    const cible = imgElement || this.element;
+ObjetRoute.prototype.appliquerPosition = function () {
     if (this.type === 'shuriken') {
-        cible.style.transform = `translate(-50%, ${this.y}px) rotate(${this.angle}deg)`;
+        this.element.style.transform = `translate(-50%, ${this.y}px) rotate(${this.angle}deg)`;
     } else {
-        cible.style.transform = `translate(-50%, ${this.y}px)`;
+        this.element.style.transform = `translate(-50%, ${this.y}px)`;
     }
 };
 
@@ -182,9 +181,9 @@ function aCollision(elVoiture, elObstacle) {
     );
 }
 
-function majRecapScores() {
-    while (corpsRecapScores.firstChild) {
-        corpsRecapScores.removeChild(corpsRecapScores.firstChild);
+function remplirTableauScores(corps, surlignerActuel) {
+    while (corps.firstChild) {
+        corps.removeChild(corps.firstChild);
     }
 
     if (scoresSession.length === 0) {
@@ -193,13 +192,18 @@ function majRecapScores() {
         cellule.colSpan = 3;
         cellule.textContent = 'Aucun score';
         ligne.appendChild(cellule);
-        corpsRecapScores.appendChild(ligne);
+        corps.appendChild(ligne);
         return;
     }
 
+    let dejaSurligne = false;
     let rang = 1;
     for (const ligneScore of scoresSession) {
         const ligne = document.createElement('tr');
+        if (surlignerActuel && !dejaSurligne && ligneScore.score === scoreAffiche && ligneScore.pseudo === pseudoJoueur) {
+            ligne.className = 'score-actuel';
+            dejaSurligne = true;
+        }
 
         const celluleRang = document.createElement('td');
         celluleRang.textContent = String(rang);
@@ -213,7 +217,7 @@ function majRecapScores() {
         ligne.appendChild(celluleRang);
         ligne.appendChild(cellulePseudo);
         ligne.appendChild(celluleScore);
-        corpsRecapScores.appendChild(ligne);
+        corps.appendChild(ligne);
         rang++;
     }
 }
@@ -223,8 +227,7 @@ function enregistrerScore(scoreFinal) {
     scoresSession.sort((a, b) => b.score - a.score);
     scoresSession = scoresSession.slice(0, 5);
     localStorage.setItem('meilleursScores', JSON.stringify(scoresSession));
-    majRecapScores();
-    return scoresSession;
+    remplirTableauScores(corpsRecapScores, false);
 }
 
 function recommencerPartie(ecranFin) {
@@ -270,7 +273,7 @@ function recommencerPartie(ecranFin) {
 }
 
 function afficherFinPartie() {
-    const meilleursScores = enregistrerScore(scoreAffiche);
+    enregistrerScore(scoreAffiche);
 
     const ecranFin = document.createElement('div');
     ecranFin.className = 'ecran-fin';
@@ -313,30 +316,7 @@ function afficherFinPartie() {
     tableau.appendChild(entete);
 
     const corpsTableau = document.createElement('tbody');
-    let dejaSurligne = false;
-    let rang = 1;
-    for (const ligneScore of meilleursScores) {
-        const ligne = document.createElement('tr');
-        if (!dejaSurligne && ligneScore.score === scoreAffiche && ligneScore.pseudo === pseudoJoueur) {
-            ligne.className = 'score-actuel';
-            dejaSurligne = true;
-        }
-
-        const celluleRang = document.createElement('td');
-        celluleRang.textContent = String(rang);
-
-        const cellulePseudo = document.createElement('td');
-        cellulePseudo.textContent = ligneScore.pseudo;
-
-        const celluleScore = document.createElement('td');
-        celluleScore.textContent = ligneScore.score.toLocaleString('fr-FR');
-
-        ligne.appendChild(celluleRang);
-        ligne.appendChild(cellulePseudo);
-        ligne.appendChild(celluleScore);
-        corpsTableau.appendChild(ligne);
-        rang++;
-    }
+    remplirTableauScores(corpsTableau, true);
     tableau.appendChild(corpsTableau);
     boite.appendChild(tableau);
 
@@ -413,56 +393,18 @@ function perdreVie() {
     }
 }
 
-function voiesLibres(distanceMin) {
-    const libres = [];
-    for (let i = 0; i < voies.length; i++) {
-        let occupee = false;
-        for (const obstacle of shurikens) {
-            const memeVoie = obstacle.indiceVoie === i || (obstacle.type === 'bambou' && obstacle.indiceVoie + 1 === i);
-            if (memeVoie && obstacle.y < distanceMin) {
-                occupee = true;
-            }
-        }
-        for (const riz of bolsRiz) {
-            if (riz.indiceVoie === i && riz.y < distanceMin) {
-                occupee = true;
-            }
-        }
-        if (!occupee) {
-            libres.push(i);
-        }
-    }
-    return libres;
-}
-
 function creerShuriken(vitesseChute) {
-    const libres = voiesLibres(150);
-    const indiceVoie = libres.length > 0
-        ? libres[Math.floor(Math.random() * libres.length)]
-        : Math.floor(Math.random() * voies.length);
+    const indiceVoie = Math.floor(Math.random() * voies.length);
     shurikens.push(new ObjetRoute('shuriken', indiceVoie, vitesseChute));
 }
 
 function creerBambou(vitesseChute) {
-    const libres = voiesLibres(180);
-    const pairesLibres = [];
-    for (let i = 0; i < voies.length - 1; i++) {
-        if (libres.includes(i) && libres.includes(i + 1)) {
-            pairesLibres.push(i);
-        }
-    }
-    if (pairesLibres.length === 0) {
-        creerShuriken(vitesseChute);
-        return;
-    }
-    const indiceVoie = pairesLibres[Math.floor(Math.random() * pairesLibres.length)];
+    const indiceVoie = Math.floor(Math.random() * (voies.length - 1));
     shurikens.push(new ObjetRoute('bambou', indiceVoie, vitesseChute * 0.9));
 }
 
 function creerBolRiz(vitesseChute) {
-    const libres = voiesLibres(180);
-    if (libres.length === 0) return;
-    const indiceVoie = libres[Math.floor(Math.random() * libres.length)];
+    const indiceVoie = Math.floor(Math.random() * voies.length);
     bolsRiz.push(new ObjetRoute('riz', indiceVoie, vitesseChute * 0.85));
 }
 
@@ -552,5 +494,5 @@ function boucleJeu(tempsActuel) {
 
 replacerVoiture();
 majMultiplicateur();
-majRecapScores();
+remplirTableauScores(corpsRecapScores, false);
 requestAnimationFrame(boucleJeu);
