@@ -1,6 +1,7 @@
 const scoreValue = document.getElementById('scoreValue');
 const multiplierValue = document.getElementById('multiplierValue');
 const bonusTimer = document.getElementById('bonusTimer');
+const speedEffect = document.getElementById('speedEffect');
 const gameScreen = document.querySelector('.game-screen');
 const gameLives = document.querySelector('.game-lives');
 const gameCar = document.querySelector('.game-car');
@@ -64,6 +65,10 @@ if (scoreValue || gameScreen) {
             } else {
                 bonusTimer.hidden = true;
             }
+        }
+
+        if (speedEffect) {
+            speedEffect.hidden = activeRiceBonuses.length === 0 || isGameOver;
         }
     };
 
@@ -142,6 +147,9 @@ if (scoreValue || gameScreen) {
 
         if (lives <= 0) {
             isGameOver = true;
+            if (speedEffect) {
+                speedEffect.hidden = true;
+            }
             showGameOver();
         }
     };
