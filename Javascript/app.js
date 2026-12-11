@@ -57,19 +57,16 @@ if (panneauRegles) {
 }
 
 function validerPseudo(texte) {
-    const pseudoNettoye = String(texte).trim();
-
-    if (pseudoNettoye.length === 0) {
+    if (texte === '') {
         return { valide: true, valeur: 'Invité' };
     }
 
     const formatValide = /^[a-zA-Z0-9À-ÿ _-]+$/;
-    if (!formatValide.test(pseudoNettoye)) {
+    if (!formatValide.test(texte)) {
         return { valide: false, message: 'Utilise uniquement des lettres, chiffres, espaces, - ou _.' };
     }
 
-    const pseudoFormate = pseudoNettoye.charAt(0).toUpperCase() + pseudoNettoye.slice(1);
-    return { valide: true, valeur: pseudoFormate };
+    return { valide: true, valeur: texte };
 }
 
 if (formPseudo) {
