@@ -91,7 +91,7 @@ if (scoreValue || gameScreen) {
         );
     };
 
-    const saveRecentScore = (finalScore) => {
+    const saveBestScore = (finalScore) => {
         const storageKey = 'recentScores';
         let scores = [];
         try {
@@ -106,7 +106,8 @@ if (scoreValue || gameScreen) {
             scores = [];
         }
 
-        scores.unshift(finalScore);
+        scores.push(finalScore);
+        scores.sort((a, b) => b - a);
         scores = scores.slice(0, 5);
 
         try {
@@ -121,7 +122,7 @@ if (scoreValue || gameScreen) {
     const showGameOver = () => {
         if (!gameScreen) return;
 
-        const recentScores = saveRecentScore(displayedScore);
+        const bestScores = saveBestScore(displayedScore);
 
         const overlay = document.createElement('div');
         overlay.className = 'game-over-overlay';
@@ -139,7 +140,7 @@ if (scoreValue || gameScreen) {
 
         const boardTitle = document.createElement('h3');
         boardTitle.className = 'score-board-title';
-        boardTitle.textContent = 'Derniers scores';
+        boardTitle.textContent = 'Meilleurs scores';
 
         const table = document.createElement('table');
         table.className = 'score-table';
@@ -155,10 +156,12 @@ if (scoreValue || gameScreen) {
         table.appendChild(thead);
 
         const tbody = document.createElement('tbody');
-        recentScores.forEach((value, index) => {
+        let highlightedCurrent = false;
+        bestScores.forEach((value, index) => {
             const row = document.createElement('tr');
-            if (index === 0) {
+            if (!highlightedCurrent && value === displayedScore) {
                 row.className = 'is-current';
+                highlightedCurrent = true;
             }
 
             const rankCell = document.createElement('td');
