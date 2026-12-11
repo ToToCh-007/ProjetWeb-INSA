@@ -1,20 +1,29 @@
 const scoreValue = document.getElementById('scoreValue');
 const multiplierValue = document.getElementById('multiplierValue');
 const bonusTimer = document.getElementById('bonusTimer');
+const speedEffect = document.getElementById('speedEffect');
 const gameScreen = document.querySelector('.game-screen');
 const gameLives = document.querySelector('.game-lives');
 const gameCar = document.querySelector('.game-car');
 const lanePositions = [40, 47, 54, 61.5];
 
 let isGameOver = false;
+let resetCarPosition = null;
 
 if (gameCar) {
-    let currentLane = Number(gameCar.dataset.laneIndex);
-    if (!Number.isInteger(currentLane) || currentLane < 0 || currentLane >= lanePositions.length) {
-        currentLane = lanePositions.length - 1;
-    }
+    const parsedInitialLane = Number(gameCar.dataset.laneIndex);
+    const initialLane = Number.isInteger(parsedInitialLane) && parsedInitialLane >= 0 && parsedInitialLane < lanePositions.length
+        ? parsedInitialLane
+        : lanePositions.length - 1;
+    let currentLane = initialLane;
 
-    gameCar.style.left = `${lanePositions[currentLane]}%`;
+    resetCarPosition = () => {
+        currentLane = initialLane;
+        gameCar.style.left = `${lanePositions[currentLane]}%`;
+        gameCar.classList.remove('is-hit');
+    };
+
+    resetCarPosition();
 
     document.addEventListener('keydown', (event) => {
         if (isGameOver) return;
@@ -44,11 +53,13 @@ if (scoreValue || gameScreen) {
     let spawnTimer = 0.6;
     let riceSpawnTimer = 9 + Math.random() * 6;
     let hitFeedbackTimeoutId = null;
-    const lifeIcons = gameLives ? Array.from(gameLives.querySelectorAll('img')) : [];
-    let lives = lifeIcons.length || 4;
+    const initialLives = gameLives ? gameLives.querySelectorAll('img').length || 4 : 4;
+    let lifeIcons = gameLives ? Array.from(gameLives.querySelectorAll('img')) : [];
+    let lives = initialLives;
     const shurikens = [];
     const riceBowls = [];
     const activeRiceBonuses = [];
+    let sessionScores = [];
 
     const updateMultiplierDisplay = () => {
         const currentMultiplier = 1 + activeRiceBonuses.length;
@@ -64,6 +75,10 @@ if (scoreValue || gameScreen) {
             } else {
                 bonusTimer.hidden = true;
             }
+        }
+
+        if (speedEffect) {
+            speedEffect.hidden = activeRiceBonuses.length === 0 || isGameOver;
         }
     };
 
@@ -86,32 +101,139 @@ if (scoreValue || gameScreen) {
         );
     };
 
+    const saveBestScore = (finalScore) => {
+        sessionScores.push(finalScore);
+        sessionScores.sort((a, b) => b - a);
+        sessionScores = sessionScores.slice(0, 5);
+        return sessionScores;
+    };
+
+    const resetGame = (overlay) => {
+        if (overlay) {
+            overlay.remove();
+        }
+
+        shurikens.forEach((item) => item.element.remove());
+        shurikens.length = 0;
+
+        riceBowls.forEach((item) => item.element.remove());
+        riceBowls.length = 0;
+
+        activeRiceBonuses.length = 0;
+        window.clearTimeout(hitFeedbackTimeoutId);
+
+        score = 0;
+        displayedScore = 0;
+        scoreRate = 5;
+        spawnTimer = 0.6;
+        riceSpawnTimer = 9 + Math.random() * 6;
+        lives = initialLives;
+        isGameOver = false;
+
+        if (scoreValue) {
+            scoreValue.textContent = '0';
+        }
+
+        if (gameLives) {
+            gameLives.innerHTML = '';
+            lifeIcons = [];
+            for (let i = 0; i < initialLives; i += 1) {
+                const img = document.createElement('img');
+                img.src = '../asset/pneu.png';
+                gameLives.appendChild(img);
+                lifeIcons.push(img);
+            }
+            gameLives.setAttribute('aria-label', `${lives} pneus de vie restants`);
+        }
+
+        if (resetCarPosition) {
+            resetCarPosition();
+        }
+
+        updateMultiplierDisplay();
+        previousTime = performance.now();
+        window.requestAnimationFrame(updateGame);
+    };
+
     const showGameOver = () => {
         if (!gameScreen) return;
+
+        const bestScores = saveBestScore(displayedScore);
 
         const overlay = document.createElement('div');
         overlay.className = 'game-over-overlay';
         overlay.setAttribute('role', 'dialog');
         overlay.setAttribute('aria-modal', 'true');
-        overlay.innerHTML = `
-            <div class="game-over-box">
-                <h2>Perdu !</h2>
-                <p>Score final : ${displayedScore.toLocaleString('fr-FR')}</p>
-                <div class="game-over-actions">
-                    <button class="game-over-button" type="button" id="retryButton">Rejouer</button>
-                    <a class="game-over-button" href="./index.html">Menu</a>
-                </div>
-            </div>
-        `;
+
+        const box = document.createElement('div');
+        box.className = 'game-over-box';
+
+        const heading = document.createElement('h2');
+        heading.textContent = 'Perdu !';
+
+        const finalScoreText = document.createElement('p');
+        finalScoreText.textContent = `Score final : ${displayedScore.toLocaleString('fr-FR')}`;
+
+        const boardTitle = document.createElement('h3');
+        boardTitle.className = 'score-board-title';
+        boardTitle.textContent = 'Meilleurs scores';
+
+        const table = document.createElement('table');
+        table.className = 'score-table';
+
+        const thead = document.createElement('thead');
+        const headerRow = document.createElement('tr');
+        ['#', 'Score'].forEach((label) => {
+            const th = document.createElement('th');
+            th.textContent = label;
+            headerRow.appendChild(th);
+        });
+        thead.appendChild(headerRow);
+        table.appendChild(thead);
+
+        const tbody = document.createElement('tbody');
+        let highlightedCurrent = false;
+        bestScores.forEach((value, index) => {
+            const row = document.createElement('tr');
+            if (!highlightedCurrent && value === displayedScore) {
+                row.className = 'is-current';
+                highlightedCurrent = true;
+            }
+
+            const rankCell = document.createElement('td');
+            rankCell.textContent = String(index + 1);
+
+            const scoreCell = document.createElement('td');
+            scoreCell.textContent = value.toLocaleString('fr-FR');
+
+            row.append(rankCell, scoreCell);
+            tbody.appendChild(row);
+        });
+        table.appendChild(tbody);
+
+        const actions = document.createElement('div');
+        actions.className = 'game-over-actions';
+
+        const retryButton = document.createElement('button');
+        retryButton.className = 'game-over-button';
+        retryButton.type = 'button';
+        retryButton.id = 'retryButton';
+        retryButton.textContent = 'Rejouer';
+        retryButton.addEventListener('click', () => {
+            resetGame(overlay);
+        });
+
+        const menuLink = document.createElement('a');
+        menuLink.className = 'game-over-button';
+        menuLink.href = './index.html';
+        menuLink.textContent = 'Menu';
+
+        actions.append(retryButton, menuLink);
+        box.append(heading, finalScoreText, boardTitle, table, actions);
+        overlay.appendChild(box);
         gameScreen.appendChild(overlay);
 
-        const retryButton = overlay.querySelector('#retryButton');
-        if (retryButton) {
-            retryButton.addEventListener('click', () => {
-                window.location.reload();
-            });
-            retryButton.focus();
-        }
+        retryButton.focus();
     };
 
     const loseLife = () => {
@@ -142,6 +264,9 @@ if (scoreValue || gameScreen) {
 
         if (lives <= 0) {
             isGameOver = true;
+            if (speedEffect) {
+                speedEffect.hidden = true;
+            }
             showGameOver();
         }
     };

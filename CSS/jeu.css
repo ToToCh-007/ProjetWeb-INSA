@@ -94,7 +94,9 @@ body {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 18px;
+    gap: 16px;
+    min-width: 320px;
+    max-width: 90vw;
     padding: 28px 36px;
     color: #ffffff;
     text-align: center;
@@ -110,6 +112,35 @@ body {
 .game-over-box p {
     margin: 0;
     font-size: 1.6rem;
+}
+
+.score-board-title {
+    margin: 4px 0 0;
+    font-size: 1.5rem;
+    color: #ffd700;
+}
+
+.score-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 1.2rem;
+}
+
+.score-table th,
+.score-table td {
+    padding: 8px 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    text-align: center;
+}
+
+.score-table th {
+    color: #ffd700;
+}
+
+.score-table tr.is-current td {
+    color: #ffd700;
+    font-weight: bold;
+    background: rgba(255, 215, 0, 0.12);
 }
 
 .game-over-actions {
@@ -157,6 +188,33 @@ body {
     user-select: none;
     will-change: transform;
     filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.75));
+}
+
+.game-speed-effect {
+    position: fixed;
+    inset: 0;
+    z-index: 3;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    pointer-events: none;
+    user-select: none;
+    filter: invert(1);
+    mix-blend-mode: screen;
+    opacity: 0.85;
+    animation: speed-lines-pulse 0.14s ease-in-out infinite alternate;
+}
+
+@keyframes speed-lines-pulse {
+    from {
+        transform: scale(1.12);
+        opacity: 0.7;
+    }
+    to {
+        transform: scale(1.18);
+        opacity: 0.95;
+    }
 }
 
 .game-score,
