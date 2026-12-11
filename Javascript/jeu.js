@@ -45,14 +45,20 @@ function ObjetRoute(type, indiceVoie, vitesse) {
 
 ObjetRoute.prototype.creerElement = function () {
     const img = document.createElement('img');
-    img.style.left = `${voies[this.indiceVoie]}%`;
 
     if (this.type === 'shuriken') {
         img.src = '../asset/shuriken.png';
         img.className = 'shuriken-jeu';
+        img.style.left = `${voies[this.indiceVoie]}%`;
+    } else if (this.type === 'bambou') {
+        img.src = '../asset/bambou.png';
+        img.className = 'bambou-jeu';
+        const milieu = (voies[this.indiceVoie] + voies[this.indiceVoie + 1]) / 2;
+        img.style.left = `${milieu}%`;
     } else {
         img.src = '../asset/riz.png';
         img.className = 'riz-jeu';
+        img.style.left = `${voies[this.indiceVoie]}%`;
     }
 
     ecranJeu.appendChild(img);
@@ -411,8 +417,9 @@ function voiesLibres(distanceMin) {
     const libres = [];
     for (let i = 0; i < voies.length; i++) {
         let occupee = false;
-        for (const shuriken of shurikens) {
-            if (shuriken.indiceVoie === i && shuriken.y < distanceMin) {
+        for (const obstacle of shurikens) {
+            const memeVoie = obstacle.indiceVoie === i || (obstacle.type === 'bambou' && obstacle.indiceVoie + 1 === i);
+            if (memeVoie && obstacle.y < distanceMin) {
                 occupee = true;
             }
         }
@@ -434,6 +441,22 @@ function creerShuriken(vitesseChute) {
         ? libres[Math.floor(Math.random() * libres.length)]
         : Math.floor(Math.random() * voies.length);
     shurikens.push(new ObjetRoute('shuriken', indiceVoie, vitesseChute));
+}
+
+function creerBambou(vitesseChute) {
+    const libres = voiesLibres(180);
+    const pairesLibres = [];
+    for (let i = 0; i < voies.length - 1; i++) {
+        if (libres.includes(i) && libres.includes(i + 1)) {
+            pairesLibres.push(i);
+        }
+    }
+    if (pairesLibres.length === 0) {
+        creerShuriken(vitesseChute);
+        return;
+    }
+    const indiceVoie = pairesLibres[Math.floor(Math.random() * pairesLibres.length)];
+    shurikens.push(new ObjetRoute('bambou', indiceVoie, vitesseChute * 0.9));
 }
 
 function creerBolRiz(vitesseChute) {
@@ -476,7 +499,11 @@ function boucleJeu(tempsActuel) {
 
     delaiShuriken -= dt;
     if (delaiShuriken <= 0) {
-        creerShuriken(vitesseChute);
+        if (niveau === 2 && Math.random() < 0.3) {
+            creerBambou(vitesseChute);
+        } else {
+            creerShuriken(vitesseChute);
+        }
         delaiShuriken = intervalleShuriken;
     }
 
