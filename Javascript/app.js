@@ -22,8 +22,6 @@ function applyVolumeState(muted) {
     if (volumeToggle && volumeToggleIcon) {
         volumeToggleIcon.src = muted ? '../asset/sonMute.png' : '../asset/sonActive.png';
         volumeToggleIcon.alt = muted ? 'Son coupé' : 'Son activé';
-        volumeToggle.setAttribute('aria-label', muted ? 'Activer le son' : 'Couper le son');
-        volumeToggle.setAttribute('aria-pressed', String(muted));
     }
 }
 

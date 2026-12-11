@@ -206,7 +206,6 @@ if (scoreValue || gameScreen) {
                 lifeIcons.push(img);
                 count += 1;
             }
-            gameLives.setAttribute('aria-label', `${lives} pneus de vie restants`);
         }
 
         resetCarPosition();
@@ -222,8 +221,6 @@ if (scoreValue || gameScreen) {
 
         const overlay = document.createElement('div');
         overlay.className = 'game-over-overlay';
-        overlay.setAttribute('role', 'dialog');
-        overlay.setAttribute('aria-modal', 'true');
 
         const box = document.createElement('div');
         box.className = 'game-over-box';
@@ -320,13 +317,6 @@ if (scoreValue || gameScreen) {
         const lostTire = lifeIcons.pop();
         if (lostTire) {
             lostTire.remove();
-        }
-
-        if (gameLives) {
-            const label = lives > 1
-                ? `${lives} pneus de vie restants`
-                : `${lives} pneu de vie restant`;
-            gameLives.setAttribute('aria-label', label);
         }
 
         if (gameCar) {
