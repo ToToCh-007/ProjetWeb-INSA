@@ -58,8 +58,8 @@ if (scoreValue || gameScreen) {
 
         if (bonusTimer) {
             if (activeRiceBonuses.length > 0) {
-                const maxRemaining = Math.max(...activeRiceBonuses);
-                bonusTimer.textContent = `Bonus riz : ${maxRemaining.toFixed(1)}s`;
+                const maxRemaining = Math.ceil(Math.max(...activeRiceBonuses));
+                bonusTimer.textContent = `Bonus riz : ${maxRemaining}s`;
                 bonusTimer.hidden = false;
             } else {
                 bonusTimer.hidden = true;
