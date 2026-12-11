@@ -31,7 +31,25 @@ if (volumeToggle) {
         isMuted = !isMuted;
         localStorage.setItem('soundMuted', String(isMuted));
         applyVolumeState(isMuted);
+
+        if (!isMuted && !bouttonJouer && menuMusic && menuMusic.paused) {
+            menuMusic.play().catch(() => {});
+        }
     });
+}
+
+if (menuMusic && !bouttonJouer) {
+    const startAutoMusic = () => {
+        menuMusic.play().catch(() => {
+            const unlockAudio = () => {
+                menuMusic.play().catch(() => {});
+            };
+            document.addEventListener('pointerdown', unlockAudio, { once: true });
+            document.addEventListener('keydown', unlockAudio, { once: true });
+        });
+    };
+
+    startAutoMusic();
 }
 
 window.addEventListener('storage', (event) => {
