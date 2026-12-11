@@ -270,6 +270,18 @@ body {
     top: 20px;
 }
 
+.aide-pause {
+    position: absolute;
+    top: 90px;
+    right: 20px;
+    z-index: 1;
+    padding: 6px 12px;
+    color: #ffffff;
+    font-size: 1.1rem;
+    background: rgba(0, 0, 0, 0.75);
+    border-radius: 6px;
+}
+
 .multiplicateur-jeu {
     bottom: 20px;
 }

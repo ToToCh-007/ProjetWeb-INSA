@@ -4,6 +4,8 @@ const affichageChrono = document.getElementById('chronoBonus');
 const effetVitesse = document.getElementById('effetVitesse');
 const sonShuriken = document.getElementById('sonShuriken');
 const sonRiz = document.getElementById('sonRiz');
+const menuPause = document.getElementById('menuPause');
+const boutonReprendre = document.getElementById('boutonReprendre');
 const corpsRecapScores = document.getElementById('corpsRecapScores');
 const ecranJeu = document.querySelector('.ecran-jeu');
 const zoneVies = document.querySelector('.vies-jeu');
@@ -14,6 +16,7 @@ const pseudoJoueur = (sessionStorage.getItem('pseudoJoueur') || 'Invité').trim(
 const viesInitiales = 4;
 
 let partieFinie = false;
+let enPause = false;
 let voieActuelle = 0;
 let score = 0;
 let scoreAffiche = 0;
@@ -86,8 +89,27 @@ function replacerVoiture() {
     voiture.classList.remove('touchee');
 }
 
+function basculerPause() {
+    if (partieFinie) return;
+    enPause = !enPause;
+    menuPause.hidden = !enPause;
+    if (!enPause) {
+        tempsPrecedent = performance.now();
+        requestAnimationFrame(boucleJeu);
+    }
+}
+
+boutonReprendre.addEventListener('click', basculerPause);
+
 document.addEventListener('keydown', (event) => {
     if (partieFinie || event.repeat) return;
+
+    if (event.key === 'p' || event.key === 'P') {
+        basculerPause();
+        return;
+    }
+
+    if (enPause) return;
 
     if (event.code === 'ArrowLeft') {
         event.preventDefault();
@@ -374,7 +396,7 @@ function creerBolRiz(vitesseChute) {
 }
 
 function boucleJeu(tempsActuel) {
-    if (partieFinie) return;
+    if (partieFinie || enPause) return;
 
     let dt = (tempsActuel - tempsPrecedent) / 1000;
     if (dt > 0.1) dt = 0.1;
