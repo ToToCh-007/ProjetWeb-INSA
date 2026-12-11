@@ -212,7 +212,7 @@ function remplirTableauScores(corps, surlignerActuel) {
         cellulePseudo.textContent = ligneScore.pseudo;
 
         const celluleScore = document.createElement('td');
-        celluleScore.textContent = ligneScore.score.toLocaleString('fr-FR');
+        celluleScore.textContent = String(ligneScore.score);
 
         ligne.appendChild(celluleRang);
         ligne.appendChild(cellulePseudo);
@@ -288,7 +288,7 @@ function afficherFinPartie() {
     const resumePartie = {
         Joueur: pseudoJoueur,
         Niveau: niveau === 2 ? '2 (Nuit)' : '1',
-        'Score final': scoreAffiche.toLocaleString('fr-FR')
+        'Score final': String(scoreAffiche)
     };
     for (const cle in resumePartie) {
         const p = document.createElement('p');
@@ -352,7 +352,7 @@ function afficherFinPartie() {
         } else {
             const reste = 3000 - scoreAffiche;
             boutonNiveau2.disabled = true;
-            boutonNiveau2.textContent = `Niveau 2 (${reste.toLocaleString('fr-FR')} pts restants)`;
+            boutonNiveau2.textContent = `Niveau 2 (${reste} pts restants)`;
         }
 
         boutonsFin.appendChild(boutonNiveau2);
@@ -430,7 +430,7 @@ function boucleJeu(tempsActuel) {
     vitesseScore = Math.min(vitesseScore + 0.8 * dt, 55);
     if (scoreAffiche < Math.floor(score)) {
         scoreAffiche = Math.floor(score);
-        affichageScore.textContent = scoreAffiche.toLocaleString('fr-FR');
+        affichageScore.textContent = String(scoreAffiche);
     }
 
     const hauteurEcran = ecranJeu.clientHeight;
