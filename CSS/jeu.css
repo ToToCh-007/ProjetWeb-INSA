@@ -54,9 +54,9 @@ body {
     bottom: 6%;
     left: 29%;
     z-index: 2;
-    width: 1vw;
-    min-width: 160px;
-    max-width: 320px;
+    width: 9vw;
+    min-width: 40px;
+    max-width: 180px;
     height: auto;
     transform: translateX(-50%);
     transition: left 180ms ease-in-out;

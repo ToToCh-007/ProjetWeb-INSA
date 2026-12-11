@@ -1,6 +1,6 @@
 const scoreValue = document.getElementById('scoreValue');
 const gameCar = document.querySelector('.game-car');
-const lanePositions = [40, 43, 57, 71.5];
+const lanePositions = [40, 47, 54, 61.5];
 
 if (gameCar) {
     let currentLane = Number(gameCar.dataset.laneIndex);
