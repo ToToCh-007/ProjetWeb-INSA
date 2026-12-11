@@ -8,7 +8,7 @@ const zoneVies = document.querySelector('.vies-jeu');
 const voiture = document.querySelector('.voiture-jeu');
 const voies = [40, 47, 54, 61.5];
 
-const pseudoJoueur = (sessionStorage.getItem('pseudoJoueur') || 'Joueur').trim();
+const pseudoJoueur = (sessionStorage.getItem('pseudoJoueur') || 'Invité').trim();
 const viesInitiales = 4;
 
 let partieFinie = false;

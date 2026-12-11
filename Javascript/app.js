@@ -59,8 +59,8 @@ if (panneauRegles) {
 function validerPseudo(texte) {
     const pseudoNettoye = String(texte).trim();
 
-    if (pseudoNettoye.length < 2 || pseudoNettoye.length > 15) {
-        return { valide: false, message: 'Le pseudo doit contenir entre 2 et 15 caractères.' };
+    if (pseudoNettoye.length === 0) {
+        return { valide: true, valeur: 'Invité' };
     }
 
     const formatValide = /^[a-zA-Z0-9À-ÿ _-]+$/;
