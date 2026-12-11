@@ -8,79 +8,51 @@ const erreurPseudo = document.getElementById('pseudoError');
 const panneauRegles = document.querySelector('.rules-panel');
 const boutonFermerRegles = document.getElementById('closeRules');
 const boutonVolume = document.getElementById('volumeToggle');
-const iconeVolume = boutonVolume ? boutonVolume.querySelector('img') : null;
+const iconeVolume = boutonVolume.querySelector('img');
 
 let sonCoupe = localStorage.getItem('soundMuted') === 'true';
 
 function majSon(coupe) {
-    if (musique) {
-        musique.volume = 0.25;
-        musique.muted = coupe;
-    }
-
-    if (boutonVolume && iconeVolume) {
-        iconeVolume.src = coupe ? '../asset/sonMute.png' : '../asset/sonActive.png';
-        iconeVolume.alt = coupe ? 'Son coupé' : 'Son activé';
-    }
+    musique.volume = 0.25;
+    musique.muted = coupe;
+    iconeVolume.src = coupe ? '../asset/sonMute.png' : '../asset/sonActive.png';
+    iconeVolume.alt = coupe ? 'Son coupé' : 'Son activé';
 }
 
 majSon(sonCoupe);
 
-if (boutonVolume) {
-    boutonVolume.addEventListener('click', () => {
-        sonCoupe = !sonCoupe;
-        localStorage.setItem('soundMuted', String(sonCoupe));
-        majSon(sonCoupe);
-
-        if (!sonCoupe && !bouttonJouer && musique && musique.paused) {
-            musique.play().catch(() => {});
-        }
-    });
-}
-
-if (musique && !bouttonJouer) {
-    function lancerMusique() {
-        musique.play().catch(() => {
-            function debloquerSon() {
-                musique.play().catch(() => {});
-            }
-            document.addEventListener('pointerdown', debloquerSon, { once: true });
-            document.addEventListener('keydown', debloquerSon, { once: true });
-        });
-    }
-
-    lancerMusique();
-}
-
-window.addEventListener('storage', (event) => {
-    if (event.key === 'soundMuted') {
-        sonCoupe = event.newValue === 'true';
-        majSon(sonCoupe);
+boutonVolume.addEventListener('click', () => {
+    sonCoupe = !sonCoupe;
+    localStorage.setItem('soundMuted', String(sonCoupe));
+    majSon(sonCoupe);
+    if (!sonCoupe && !bouttonJouer && musique.paused) {
+        musique.play();
     }
 });
 
-if (bouttonJouer && actionsMenu && flou) {
+if (!bouttonJouer) {
+    musique.play().catch(() => {
+        document.addEventListener('click', () => musique.play(), { once: true });
+        document.addEventListener('keydown', () => musique.play(), { once: true });
+    });
+}
+
+if (bouttonJouer) {
     bouttonJouer.addEventListener('click', () => {
         bouttonJouer.hidden = true;
         actionsMenu.hidden = false;
         flou.classList.add('sans-flou');
-
-        if (musique) {
-            musique.play();
-        }
+        musique.play();
     });
 }
 
-if (panneauRegles && flou) {
+if (panneauRegles) {
     panneauRegles.addEventListener('toggle', () => {
         flou.classList.toggle('sans-flou', !panneauRegles.open);
     });
-}
 
-if (boutonFermerRegles && panneauRegles) {
     boutonFermerRegles.addEventListener('click', () => {
         panneauRegles.open = false;
-        panneauRegles.querySelector('summary').focus();
     });
 }
 
@@ -100,7 +72,7 @@ function validerPseudo(texte) {
     return { valide: true, valeur: pseudoFormate };
 }
 
-if (formPseudo && champPseudo && erreurPseudo) {
+if (formPseudo) {
     const ancienPseudo = sessionStorage.getItem('playerPseudo');
     if (ancienPseudo) {
         champPseudo.value = ancienPseudo;
@@ -117,7 +89,6 @@ if (formPseudo && champPseudo && erreurPseudo) {
         if (!resultat.valide) {
             erreurPseudo.textContent = resultat.message;
             erreurPseudo.hidden = false;
-            champPseudo.focus();
         } else {
             erreurPseudo.hidden = true;
             sessionStorage.setItem('playerPseudo', resultat.valeur);
