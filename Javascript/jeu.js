@@ -1,13 +1,13 @@
-const affichageScore = document.getElementById('scoreValue');
-const affichageMultiplicateur = document.getElementById('multiplierValue');
-const affichageChrono = document.getElementById('bonusTimer');
-const effetVitesse = document.getElementById('speedEffect');
-const ecranJeu = document.querySelector('.game-screen');
-const zoneVies = document.querySelector('.game-lives');
-const voiture = document.querySelector('.game-car');
+const affichageScore = document.getElementById('valeurScore');
+const affichageMultiplicateur = document.getElementById('valeurMultiplicateur');
+const affichageChrono = document.getElementById('chronoBonus');
+const effetVitesse = document.getElementById('effetVitesse');
+const ecranJeu = document.querySelector('.ecran-jeu');
+const zoneVies = document.querySelector('.vies-jeu');
+const voiture = document.querySelector('.voiture-jeu');
 const voies = [40, 47, 54, 61.5];
 
-const pseudoJoueur = (sessionStorage.getItem('playerPseudo') || 'Joueur').trim();
+const pseudoJoueur = (sessionStorage.getItem('pseudoJoueur') || 'Joueur').trim();
 const viesInitiales = 4;
 
 let partieFinie = false;
@@ -41,10 +41,10 @@ ObjetRoute.prototype.creerElement = function () {
 
     if (this.type === 'shuriken') {
         img.src = '../asset/shuriken.png';
-        img.className = 'game-shuriken';
+        img.className = 'shuriken-jeu';
     } else {
         img.src = '../asset/riz.png';
-        img.className = 'game-rice';
+        img.className = 'riz-jeu';
     }
 
     ecranJeu.appendChild(img);
@@ -80,7 +80,7 @@ ObjetRoute.prototype.supprimer = function () {
 function replacerVoiture() {
     voieActuelle = 0;
     voiture.style.left = `${voies[voieActuelle]}%`;
-    voiture.classList.remove('is-hit');
+    voiture.classList.remove('touchee');
 }
 
 document.addEventListener('keydown', (event) => {
@@ -182,10 +182,10 @@ function afficherFinPartie() {
     const meilleursScores = enregistrerScore(scoreAffiche);
 
     const ecranFin = document.createElement('div');
-    ecranFin.className = 'game-over-overlay';
+    ecranFin.className = 'ecran-fin';
 
     const boite = document.createElement('div');
-    boite.className = 'game-over-box';
+    boite.className = 'boite-fin';
 
     const titre = document.createElement('h2');
     titre.textContent = 'Perdu !';
@@ -202,12 +202,12 @@ function afficherFinPartie() {
     }
 
     const titreTableau = document.createElement('h3');
-    titreTableau.className = 'score-board-title';
+    titreTableau.className = 'titre-classement';
     titreTableau.textContent = 'Meilleurs scores';
     boite.appendChild(titreTableau);
 
     const tableau = document.createElement('table');
-    tableau.className = 'score-table';
+    tableau.className = 'tableau-scores';
 
     const entete = document.createElement('thead');
     const ligneEntete = document.createElement('tr');
@@ -226,7 +226,7 @@ function afficherFinPartie() {
     for (const ligneScore of meilleursScores) {
         const ligne = document.createElement('tr');
         if (!dejaSurligne && ligneScore.score === scoreAffiche && ligneScore.pseudo === pseudoJoueur) {
-            ligne.className = 'is-current';
+            ligne.className = 'score-actuel';
             dejaSurligne = true;
         }
 
@@ -247,10 +247,10 @@ function afficherFinPartie() {
     boite.appendChild(tableau);
 
     const boutonsFin = document.createElement('div');
-    boutonsFin.className = 'game-over-actions';
+    boutonsFin.className = 'actions-fin';
 
     const boutonRejouer = document.createElement('button');
-    boutonRejouer.className = 'game-over-button';
+    boutonRejouer.className = 'bouton-fin';
     boutonRejouer.type = 'button';
     boutonRejouer.textContent = 'Rejouer';
     boutonRejouer.addEventListener('click', () => {
@@ -258,7 +258,7 @@ function afficherFinPartie() {
     });
 
     const lienMenu = document.createElement('a');
-    lienMenu.className = 'game-over-button';
+    lienMenu.className = 'bouton-fin';
     lienMenu.href = './index.html';
     lienMenu.textContent = 'Menu';
 
@@ -272,8 +272,8 @@ function perdreVie() {
     vies -= 1;
     iconesVies.pop().remove();
 
-    voiture.classList.add('is-hit');
-    setTimeout(() => voiture.classList.remove('is-hit'), 600);
+    voiture.classList.add('touchee');
+    setTimeout(() => voiture.classList.remove('touchee'), 600);
 
     if (vies <= 0) {
         partieFinie = true;

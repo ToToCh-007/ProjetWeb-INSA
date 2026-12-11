@@ -1,16 +1,16 @@
 const flou = document.getElementById('idflou');
 const bouttonJouer = document.getElementById('idbouttonJouer');
-const musique = document.getElementById('menuMusic');
-const actionsMenu = document.getElementById('menuActions');
-const formPseudo = document.getElementById('playerForm');
-const champPseudo = document.getElementById('playerPseudo');
-const erreurPseudo = document.getElementById('pseudoError');
-const panneauRegles = document.querySelector('.rules-panel');
-const boutonFermerRegles = document.getElementById('closeRules');
-const boutonVolume = document.getElementById('volumeToggle');
+const musique = document.getElementById('musique');
+const actionsMenu = document.getElementById('actionsMenu');
+const formPseudo = document.getElementById('formPseudo');
+const champPseudo = document.getElementById('champPseudo');
+const erreurPseudo = document.getElementById('erreurPseudo');
+const panneauRegles = document.querySelector('.panneau-regles');
+const boutonFermerRegles = document.getElementById('fermerRegles');
+const boutonVolume = document.getElementById('boutonVolume');
 const iconeVolume = boutonVolume.querySelector('img');
 
-let sonCoupe = localStorage.getItem('soundMuted') === 'true';
+let sonCoupe = localStorage.getItem('sonCoupe') === 'true';
 
 function majSon(coupe) {
     musique.volume = 0.25;
@@ -23,7 +23,7 @@ majSon(sonCoupe);
 
 boutonVolume.addEventListener('click', () => {
     sonCoupe = !sonCoupe;
-    localStorage.setItem('soundMuted', String(sonCoupe));
+    localStorage.setItem('sonCoupe', String(sonCoupe));
     majSon(sonCoupe);
     if (!sonCoupe && !bouttonJouer && musique.paused) {
         musique.play();
@@ -73,7 +73,7 @@ function validerPseudo(texte) {
 }
 
 if (formPseudo) {
-    const ancienPseudo = sessionStorage.getItem('playerPseudo');
+    const ancienPseudo = sessionStorage.getItem('pseudoJoueur');
     if (ancienPseudo) {
         champPseudo.value = ancienPseudo;
     }
@@ -91,7 +91,7 @@ if (formPseudo) {
             erreurPseudo.hidden = false;
         } else {
             erreurPseudo.hidden = true;
-            sessionStorage.setItem('playerPseudo', resultat.valeur);
+            sessionStorage.setItem('pseudoJoueur', resultat.valeur);
             window.location.href = './jeu.html';
         }
     });

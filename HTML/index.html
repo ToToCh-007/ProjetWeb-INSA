@@ -9,30 +9,30 @@
 <body>
 	<div class="page">
 		<div id="idflou" class="flou">
-			<div class="menu-content">
-				<h1 class="game-title">Mifan Race</h1>
+			<div class="contenu-menu">
+				<h1 class="titre-jeu">Mifan Race</h1>
 				<button id="idbouttonJouer" class="boiteJouer" type="button">JOUER</button>
-				<div id="menuActions" class="menu-actions" hidden>
-					<form id="playerForm" class="player-form" novalidate>
-						<input id="playerPseudo" class="pseudo-input" type="text" placeholder="Ton pseudo..." maxlength="15">
-						<p id="pseudoError" class="pseudo-error" hidden></p>
-						<button class="menu-button" type="submit">Conduire</button>
+				<div id="actionsMenu" class="actions-menu" hidden>
+					<form id="formPseudo" class="form-pseudo" novalidate>
+						<input id="champPseudo" class="champ-pseudo" type="text" placeholder="Ton pseudo..." maxlength="15">
+						<p id="erreurPseudo" class="erreur-pseudo" hidden></p>
+						<button class="bouton-menu" type="submit">Conduire</button>
 					</form>
-					<details class="rules-panel">
-						<summary class="menu-button">Règles</summary>
+					<details class="panneau-regles">
+						<summary class="bouton-menu">Règles</summary>
 						<p>Déplacez-vous horizontalement et évitez les shurikens qui apparaissent sur la route. Vous avez 4 points de vie : ne crevez pas vos 4 pneus !</p>
-						<button id="closeRules" class="menu-button rules-close" type="button">Compris !</button>
+						<button id="fermerRegles" class="bouton-menu fermer-regles" type="button">Compris !</button>
 					</details>
-					<a class="menu-button" href="./credit.html">Crédits</a>
+					<a class="bouton-menu" href="./credit.html">Crédits</a>
 				</div>
 			</div>
 		</div>
-		<button id="volumeToggle" class="volume-button" type="button">
+		<button id="boutonVolume" class="bouton-volume" type="button">
 			<img src="../asset/sonActive.png" alt="Son activé">
 		</button>
 	</div>
 
-	<audio id="menuMusic" src="../music/menu.mp3" loop></audio>
+	<audio id="musique" src="../music/menu.mp3" loop></audio>
 
 	<script src="../Javascript/app.js"></script>
 </body>
