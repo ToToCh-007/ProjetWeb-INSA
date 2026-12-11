@@ -62,6 +62,19 @@ body {
     transition: left 180ms ease-in-out;
 }
 
+.game-shuriken {
+    position: absolute;
+    top: 0;
+    z-index: 2;
+    width: 5.5vw;
+    min-width: 36px;
+    max-width: 90px;
+    height: auto;
+    pointer-events: none;
+    user-select: none;
+    will-change: transform;
+}
+
 .game-score,
 .game-multiplier {
     position: absolute;

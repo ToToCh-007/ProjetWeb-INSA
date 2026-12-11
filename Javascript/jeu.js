@@ -1,4 +1,5 @@
 const scoreValue = document.getElementById('scoreValue');
+const gameScreen = document.querySelector('.game-screen');
 const gameCar = document.querySelector('.game-car');
 const lanePositions = [40, 47, 54, 61.5];
 
@@ -28,23 +29,88 @@ if (gameCar) {
     });
 }
 
-if (scoreValue) {
+if (scoreValue || gameScreen) {
     let score = 0;
     let displayedScore = 0;
     let scoreRate = 5;
     let previousTime = performance.now();
+    let spawnTimer = 0.6;
+    const shurikens = [];
 
-    const updateScore = (currentTime) => {
-        const elapsedSeconds = Math.min((currentTime - previousTime) / 1000, 0.1);
-        previousTime = currentTime;
-        score += scoreRate * elapsedSeconds;
-        scoreRate = Math.min(scoreRate + 0.5 * elapsedSeconds, 50);
-        if (displayedScore < Math.floor(score)) {
-            displayedScore += 1;
-            scoreValue.textContent = displayedScore.toLocaleString('fr-FR');
-        }
-        window.requestAnimationFrame(updateScore);
+    const spawnShuriken = (fallSpeed) => {
+        if (!gameScreen) return;
+
+        const availableLanes = lanePositions
+            .map((_, index) => index)
+            .filter((laneIndex) => !shurikens.some((item) => item.laneIndex === laneIndex && item.y < 140));
+
+        const candidateLanes = availableLanes.length > 0
+            ? availableLanes
+            : lanePositions.map((_, index) => index);
+        const laneIndex = candidateLanes[Math.floor(Math.random() * candidateLanes.length)];
+
+        const element = document.createElement('img');
+        element.src = '../asset/shuriken.png';
+        element.alt = '';
+        element.className = 'game-shuriken';
+        element.dataset.laneIndex = String(laneIndex);
+        element.style.left = `${lanePositions[laneIndex]}%`;
+
+        const startY = -90;
+        const rotation = Math.random() * 360;
+        element.style.transform = `translate(-50%, ${startY}px) rotate(${rotation}deg)`;
+        gameScreen.appendChild(element);
+
+        shurikens.push({
+            element,
+            laneIndex,
+            y: startY,
+            speed: fallSpeed,
+            rotation,
+            rotationSpeed: 360
+        });
     };
 
-    window.requestAnimationFrame(updateScore);
+    const updateGame = (currentTime) => {
+        const elapsedSeconds = Math.min((currentTime - previousTime) / 1000, 0.1);
+        previousTime = currentTime;
+
+        if (scoreValue) {
+            score += scoreRate * elapsedSeconds;
+            scoreRate = Math.min(scoreRate + 0.5 * elapsedSeconds, 50);
+            if (displayedScore < Math.floor(score)) {
+                displayedScore += 1;
+                scoreValue.textContent = displayedScore.toLocaleString('fr-FR');
+            }
+        }
+
+        if (gameScreen) {
+            const screenHeight = gameScreen.clientHeight || window.innerHeight;
+            const speedProgress = (scoreRate - 5) / 45;
+            const fallSpeed = Math.max(screenHeight * 0.45, 320) + Math.max(screenHeight * 0.5, 380) * speedProgress;
+            const spawnInterval = 1.25 - 0.8 * speedProgress;
+
+            spawnTimer -= elapsedSeconds;
+            if (spawnTimer <= 0) {
+                spawnShuriken(fallSpeed);
+                spawnTimer = spawnInterval;
+            }
+
+            for (let i = shurikens.length - 1; i >= 0; i -= 1) {
+                const shuriken = shurikens[i];
+                shuriken.y += shuriken.speed * elapsedSeconds;
+                shuriken.rotation = (shuriken.rotation + shuriken.rotationSpeed * elapsedSeconds) % 360;
+                shuriken.element.style.transform = `translate(-50%, ${shuriken.y}px) rotate(${shuriken.rotation}deg)`;
+
+                if (shuriken.y > screenHeight + 100) {
+                    shuriken.element.remove();
+                    shurikens.splice(i, 1);
+                }
+            }
+        }
+
+        window.requestAnimationFrame(updateGame);
+    };
+
+    window.requestAnimationFrame(updateGame);
 }
