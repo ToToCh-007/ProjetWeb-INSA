@@ -104,7 +104,7 @@ boutonReprendre.addEventListener('click', basculerPause);
 document.addEventListener('keydown', (event) => {
     if (partieFinie || event.repeat) return;
 
-    if (event.key === 'p' || event.key === 'P') {
+    if (event.code === 'Space' || event.key === '') {
         basculerPause();
         return;
     }
