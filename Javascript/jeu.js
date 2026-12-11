@@ -2,6 +2,7 @@ const affichageScore = document.getElementById('valeurScore');
 const affichageMultiplicateur = document.getElementById('valeurMultiplicateur');
 const affichageChrono = document.getElementById('chronoBonus');
 const effetVitesse = document.getElementById('effetVitesse');
+const sonShuriken = document.getElementById('sonShuriken');
 const corpsRecapScores = document.getElementById('corpsRecapScores');
 const ecranJeu = document.querySelector('.ecran-jeu');
 const zoneVies = document.querySelector('.vies-jeu');
@@ -320,6 +321,11 @@ function perdreVie() {
     vies--;
     iconesVies.pop().remove();
 
+    if (localStorage.getItem('sonCoupe') !== 'true') {
+        sonShuriken.currentTime = 0;
+        sonShuriken.play();
+    }
+
     voiture.classList.add('touchee');
     setTimeout(() => voiture.classList.remove('touchee'), 600);
 
@@ -385,16 +391,16 @@ function boucleJeu(tempsActuel) {
 
     const multiplicateur = 1 + bonusRiz.length;
     score += vitesseScore * multiplicateur * dt;
-    vitesseScore = Math.min(vitesseScore + 0.5 * dt, 50);
+    vitesseScore = Math.min(vitesseScore + 0.8 * dt, 55);
     if (scoreAffiche < Math.floor(score)) {
         scoreAffiche = Math.floor(score);
         affichageScore.textContent = scoreAffiche.toLocaleString('fr-FR');
     }
 
     const hauteurEcran = ecranJeu.clientHeight;
-    const progression = (vitesseScore - 5) / 45;
-    const vitesseChute = Math.max(hauteurEcran * 0.45, 320) + Math.max(hauteurEcran * 0.5, 380) * progression;
-    const intervalleShuriken = 1.25 - 0.8 * progression;
+    const progression = (vitesseScore - 5) / 50;
+    const vitesseChute = Math.max(hauteurEcran * 0.48, 340) + Math.max(hauteurEcran * 0.7, 500) * progression;
+    const intervalleShuriken = 1.1 - 0.7 * progression;
 
     delaiShuriken -= dt;
     if (delaiShuriken <= 0) {
