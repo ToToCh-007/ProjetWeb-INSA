@@ -111,6 +111,11 @@ body {
     transition: left 180ms ease-in-out;
 }
 
+.voiture-jeu.voiture-nuit {
+    width: 16vw;
+    max-width: 320px;
+}
+
 .voiture-jeu.touchee {
     animation: clignote-choc 0.15s ease-in-out 4;
 }
@@ -206,6 +211,14 @@ body {
     border-radius: 6px;
     text-decoration: none;
     cursor: pointer;
+}
+
+.bouton-fin:disabled {
+    color: #dddddd;
+    background: #555555;
+    border-color: #333333;
+    opacity: 0.65;
+    cursor: not-allowed;
 }
 
 .shuriken-jeu,

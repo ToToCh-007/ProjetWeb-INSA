@@ -8,6 +8,7 @@ const menuPause = document.getElementById('menuPause');
 const boutonReprendre = document.getElementById('boutonReprendre');
 const corpsRecapScores = document.getElementById('corpsRecapScores');
 const ecranJeu = document.querySelector('.ecran-jeu');
+const route = document.querySelector('.route-jeu');
 const zoneVies = document.querySelector('.vies-jeu');
 const voiture = document.querySelector('.voiture-jeu');
 const voies = [40, 47, 54, 61.5];
@@ -15,6 +16,7 @@ const voies = [40, 47, 54, 61.5];
 const pseudoJoueur = (sessionStorage.getItem('pseudoJoueur') || 'Invité').trim();
 const viesInitiales = 4;
 
+let niveau = 1;
 let partieFinie = false;
 let enPause = false;
 let voieActuelle = 0;
@@ -83,6 +85,19 @@ ObjetRoute.prototype.supprimer = function () {
     this.element.remove();
 };
 
+function appliquerNiveau(numNiveau) {
+    niveau = numNiveau;
+    if (niveau === 2) {
+        route.src = '../asset/route2.png';
+        voiture.src = '../asset/carNuit.png';
+        voiture.classList.add('voiture-nuit');
+    } else {
+        route.src = '../asset/route.png';
+        voiture.src = '../asset/car.png';
+        voiture.classList.remove('voiture-nuit');
+    }
+}
+
 function replacerVoiture() {
     voieActuelle = 0;
     voiture.style.left = `${voies[voieActuelle]}%`;
@@ -147,16 +162,17 @@ function aCollision(elVoiture, elObstacle) {
     const rectVoiture = elVoiture.getBoundingClientRect();
     const rectObstacle = elObstacle.getBoundingClientRect();
 
-    const margeVoitureX = rectVoiture.width * 0.18;
-    const margeVoitureY = rectVoiture.height * 0.14;
+    const margeVoitureX = niveau === 2 ? rectVoiture.width * 0.3 : rectVoiture.width * 0.18;
+    const margeVoitureHaut = niveau === 2 ? rectVoiture.height * 0.52 : rectVoiture.height * 0.14;
+    const margeVoitureBas = niveau === 2 ? rectVoiture.height * 0.05 : rectVoiture.height * 0.14;
     const margeObstacleX = rectObstacle.width * 0.2;
     const margeObstacleY = rectObstacle.height * 0.2;
 
     return (
         rectVoiture.left + margeVoitureX < rectObstacle.right - margeObstacleX &&
         rectVoiture.right - margeVoitureX > rectObstacle.left + margeObstacleX &&
-        rectVoiture.top + margeVoitureY < rectObstacle.bottom - margeObstacleY &&
-        rectVoiture.bottom - margeVoitureY > rectObstacle.top + margeObstacleY
+        rectVoiture.top + margeVoitureHaut < rectObstacle.bottom - margeObstacleY &&
+        rectVoiture.bottom - margeVoitureBas > rectObstacle.top + margeObstacleY
     );
 }
 
@@ -262,6 +278,7 @@ function afficherFinPartie() {
 
     const resumePartie = {
         Joueur: pseudoJoueur,
+        Niveau: niveau === 2 ? '2 (Nuit)' : '1',
         'Score final': scoreAffiche.toLocaleString('fr-FR')
     };
     for (const cle in resumePartie) {
@@ -334,6 +351,37 @@ function afficherFinPartie() {
     lienMenu.textContent = 'Menu';
 
     boutonsFin.appendChild(boutonRejouer);
+
+    if (niveau === 1) {
+        const boutonNiveau2 = document.createElement('button');
+        boutonNiveau2.className = 'bouton-fin';
+        boutonNiveau2.type = 'button';
+
+        if (scoreAffiche >= 3000) {
+            boutonNiveau2.textContent = 'Niveau 2 (Nuit)';
+            boutonNiveau2.addEventListener('click', () => {
+                appliquerNiveau(2);
+                recommencerPartie(ecranFin);
+            });
+        } else {
+            const reste = 3000 - scoreAffiche;
+            boutonNiveau2.disabled = true;
+            boutonNiveau2.textContent = `Niveau 2 (${reste.toLocaleString('fr-FR')} pts restants)`;
+        }
+
+        boutonsFin.appendChild(boutonNiveau2);
+    } else if (niveau === 2) {
+        const boutonNiveau1 = document.createElement('button');
+        boutonNiveau1.className = 'bouton-fin';
+        boutonNiveau1.type = 'button';
+        boutonNiveau1.textContent = 'Niveau 1';
+        boutonNiveau1.addEventListener('click', () => {
+            appliquerNiveau(1);
+            recommencerPartie(ecranFin);
+        });
+        boutonsFin.appendChild(boutonNiveau1);
+    }
+
     boutonsFin.appendChild(lienMenu);
     boite.appendChild(boutonsFin);
     ecranFin.appendChild(boite);
@@ -422,7 +470,8 @@ function boucleJeu(tempsActuel) {
 
     const hauteurEcran = ecranJeu.clientHeight;
     const progression = (vitesseScore - 5) / 50;
-    const vitesseChute = Math.max(hauteurEcran * 0.48, 340) + Math.max(hauteurEcran * 0.7, 500) * progression;
+    const bonusNiveau = niveau === 2 ? 1.2 : 1;
+    const vitesseChute = (Math.max(hauteurEcran * 0.48, 340) + Math.max(hauteurEcran * 0.7, 500) * progression) * bonusNiveau;
     const intervalleShuriken = 1.1 - 0.7 * progression;
 
     delaiShuriken -= dt;
