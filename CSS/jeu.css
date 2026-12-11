@@ -53,12 +53,12 @@ body {
 .recap-scores {
     position: absolute;
     top: 140px;
-    left: 20px;
+    left: 15px;
     z-index: 1;
-    width: calc(25% - 40px);
-    min-width: 180px;
-    max-width: 280px;
-    padding: 14px 16px;
+    box-sizing: border-box;
+    width: calc(25% - 30px);
+    max-width: 320px;
+    padding: 12px;
     color: #ffffff;
     background: rgba(0, 0, 0, 0.75);
     border-radius: 8px;
@@ -66,9 +66,36 @@ body {
 
 .recap-scores h3 {
     margin: 0 0 10px;
-    font-size: 1.5rem;
+    font-size: 1.4rem;
     text-align: center;
     color: #ffd700;
+}
+
+.recap-scores .tableau-scores {
+    table-layout: fixed;
+    font-size: 1rem;
+}
+
+.recap-scores .tableau-scores th,
+.recap-scores .tableau-scores td {
+    padding: 6px 4px;
+}
+
+.recap-scores .tableau-scores th:first-child,
+.recap-scores .tableau-scores td:first-child {
+    width: 26px;
+}
+
+.recap-scores .tableau-scores td:nth-child(2) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.recap-scores .tableau-scores th:last-child,
+.recap-scores .tableau-scores td:last-child {
+    width: 44%;
+    white-space: nowrap;
 }
 
 .voiture-jeu {
@@ -232,8 +259,9 @@ body {
     z-index: 1;
     padding: 10px 16px;
     color: #ffffff;
-    font-size: 2rem;
+    font-size: clamp(1.2rem, 2vw, 2rem);
     font-weight: bold;
+    white-space: nowrap;
     background: rgba(0, 0, 0, 0.75);
     border-radius: 8px;
 }

@@ -3,6 +3,7 @@ const affichageMultiplicateur = document.getElementById('valeurMultiplicateur');
 const affichageChrono = document.getElementById('chronoBonus');
 const effetVitesse = document.getElementById('effetVitesse');
 const sonShuriken = document.getElementById('sonShuriken');
+const sonRiz = document.getElementById('sonRiz');
 const corpsRecapScores = document.getElementById('corpsRecapScores');
 const ecranJeu = document.querySelector('.ecran-jeu');
 const zoneVies = document.querySelector('.vies-jeu');
@@ -438,6 +439,10 @@ function boucleJeu(tempsActuel) {
             bolsRiz.splice(i, 1);
             bonusRiz.push(10);
             majMultiplicateur();
+            if (localStorage.getItem('sonCoupe') !== 'true') {
+                sonRiz.currentTime = 0;
+                sonRiz.play();
+            }
         } else if (riz.estHorsEcran(hauteurEcran)) {
             riz.supprimer();
             bolsRiz.splice(i, 1);
