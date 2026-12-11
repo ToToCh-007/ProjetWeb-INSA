@@ -1,7 +1,7 @@
 html, body {
     margin: 0;
     height: 100%;
-    font-family: 'PoliceChine', Arial, sans-serif;
+    font-family: 'OrientalChicken', Arial, sans-serif;
 }
 
 body {
@@ -61,6 +61,7 @@ body {
     margin: 0;
     font-size: 15rem;
     font-weight: bold;
+    font-family: 'PoliceChine', Arial, sans-serif;
     color: #000000;
     text-shadow: 0 4px 12px rgba(184, 11, 11, 0.6);
     letter-spacing: 2px;
@@ -74,7 +75,7 @@ body {
     padding: 18px 30px;
     font-size: 3rem;
     font-weight: bold;
-    font-family: 'PoliceChine', Arial, sans-serif;
+    font-family: 'OrientalChicken', Arial, sans-serif;
     color: #000000;
     background: #ba0047;
     text-decoration: none;
@@ -115,7 +116,6 @@ body {
     margin: 0;
     padding: 6px 12px;
     font-size: 1rem;
-    font-family: Arial, sans-serif;
     color: #ffffff;
     background: rgba(186, 0, 71, 0.9);
     border-radius: 6px;
