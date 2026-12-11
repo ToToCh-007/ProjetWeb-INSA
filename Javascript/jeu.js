@@ -2,6 +2,7 @@ const affichageScore = document.getElementById('valeurScore');
 const affichageMultiplicateur = document.getElementById('valeurMultiplicateur');
 const affichageChrono = document.getElementById('chronoBonus');
 const effetVitesse = document.getElementById('effetVitesse');
+const corpsRecapScores = document.getElementById('corpsRecapScores');
 const ecranJeu = document.querySelector('.ecran-jeu');
 const zoneVies = document.querySelector('.vies-jeu');
 const voiture = document.querySelector('.voiture-jeu');
@@ -24,7 +25,7 @@ let iconesVies = Array.from(zoneVies.querySelectorAll('img'));
 const shurikens = [];
 const bolsRiz = [];
 const bonusRiz = [];
-let scoresSession = [];
+let scoresSession = JSON.parse(localStorage.getItem('meilleursScores')) || [];
 
 function ObjetRoute(type, indiceVoie, vitesse) {
     this.type = type;
@@ -129,10 +130,46 @@ function aCollision(elVoiture, elObstacle) {
     );
 }
 
+function majRecapScores() {
+    while (corpsRecapScores.firstChild) {
+        corpsRecapScores.removeChild(corpsRecapScores.firstChild);
+    }
+
+    if (scoresSession.length === 0) {
+        const ligne = document.createElement('tr');
+        const cellule = document.createElement('td');
+        cellule.colSpan = 3;
+        cellule.textContent = 'Aucun score';
+        ligne.appendChild(cellule);
+        corpsRecapScores.appendChild(ligne);
+        return;
+    }
+
+    let rang = 1;
+    for (const ligneScore of scoresSession) {
+        const ligne = document.createElement('tr');
+
+        const celluleRang = document.createElement('td');
+        celluleRang.textContent = String(rang);
+
+        const cellulePseudo = document.createElement('td');
+        cellulePseudo.textContent = ligneScore.pseudo;
+
+        const celluleScore = document.createElement('td');
+        celluleScore.textContent = ligneScore.score.toLocaleString('fr-FR');
+
+        ligne.append(celluleRang, cellulePseudo, celluleScore);
+        corpsRecapScores.appendChild(ligne);
+        rang += 1;
+    }
+}
+
 function enregistrerScore(scoreFinal) {
     scoresSession.push({ pseudo: pseudoJoueur, score: scoreFinal });
     scoresSession.sort((a, b) => b.score - a.score);
     scoresSession = scoresSession.slice(0, 5);
+    localStorage.setItem('meilleursScores', JSON.stringify(scoresSession));
+    majRecapScores();
     return scoresSession;
 }
 
@@ -395,4 +432,5 @@ function boucleJeu(tempsActuel) {
 
 replacerVoiture();
 majMultiplicateur();
+majRecapScores();
 requestAnimationFrame(boucleJeu);
