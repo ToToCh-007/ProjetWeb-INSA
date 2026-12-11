@@ -427,7 +427,7 @@ function boucleJeu(tempsActuel) {
 
     const multiplicateur = 1 + bonusRiz.length;
     score += vitesseScore * multiplicateur * dt;
-    vitesseScore = Math.min(vitesseScore + 0.8 * dt, 55);
+    vitesseScore = Math.min(vitesseScore + 1.4 * dt, 55);
     if (scoreAffiche < Math.floor(score)) {
         scoreAffiche = Math.floor(score);
         affichageScore.textContent = String(scoreAffiche);
@@ -436,8 +436,8 @@ function boucleJeu(tempsActuel) {
     const hauteurEcran = ecranJeu.clientHeight;
     const progression = (vitesseScore - 5) / 50;
     const bonusNiveau = niveau === 2 ? 1.2 : 1;
-    const vitesseChute = (Math.max(hauteurEcran * 0.48, 340) + Math.max(hauteurEcran * 0.7, 500) * progression) * bonusNiveau;
-    const intervalleShuriken = 1.1 - 0.7 * progression;
+    const vitesseChute = (Math.max(hauteurEcran * 0.65, 450) + Math.max(hauteurEcran * 0.65, 480) * progression) * bonusNiveau;
+    const intervalleShuriken = 0.85 - 0.5 * progression;
 
     delaiShuriken -= dt;
     if (delaiShuriken <= 0) {
