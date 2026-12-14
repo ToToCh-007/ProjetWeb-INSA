@@ -6,6 +6,11 @@ const sonShuriken = document.getElementById('sonShuriken');
 const sonRiz = document.getElementById('sonRiz');
 const menuPause = document.getElementById('menuPause');
 const boutonReprendre = document.getElementById('boutonReprendre');
+const ecranFin = document.getElementById('ecranFin');
+const resumeFin = document.getElementById('resumeFin');
+const corpsFinScores = document.getElementById('corpsFinScores');
+const boutonRejouer = document.getElementById('boutonRejouer');
+const boutonNiveau = document.getElementById('boutonNiveau');
 const corpsRecapScores = document.getElementById('corpsRecapScores');
 const ecranJeu = document.querySelector('.ecran-jeu');
 const route = document.querySelector('.route-jeu');
@@ -111,10 +116,23 @@ function basculerPause() {
 
 boutonReprendre.addEventListener('click', basculerPause);
 
-document.addEventListener('keydown', (event) => {
+boutonRejouer.addEventListener('click', function () {
+    recommencerPartie();
+});
+
+boutonNiveau.addEventListener('click', function () {
+    if (niveau === 1) {
+        appliquerNiveau(2);
+    } else {
+        appliquerNiveau(1);
+    }
+    recommencerPartie();
+});
+
+document.addEventListener('keydown', function (event) {
     if (partieFinie || event.repeat) return;
 
-    if (event.code === 'Space' || event.key === '') {
+    if (event.key === 'p' || event.key === 'P') {
         basculerPause();
         return;
     }
@@ -157,9 +175,16 @@ function aCollision(elVoiture, elObstacle) {
     const rectVoiture = elVoiture.getBoundingClientRect();
     const rectObstacle = elObstacle.getBoundingClientRect();
 
-    const margeVoitureX = niveau === 2 ? rectVoiture.width * 0.3 : rectVoiture.width * 0.18;
-    const margeVoitureHaut = niveau === 2 ? rectVoiture.height * 0.52 : rectVoiture.height * 0.14;
-    const margeVoitureBas = niveau === 2 ? rectVoiture.height * 0.05 : rectVoiture.height * 0.14;
+    let margeVoitureX = rectVoiture.width * 0.18;
+    let margeVoitureHaut = rectVoiture.height * 0.14;
+    let margeVoitureBas = rectVoiture.height * 0.14;
+
+    if (niveau === 2) {
+        margeVoitureX = rectVoiture.width * 0.3;
+        margeVoitureHaut = rectVoiture.height * 0.52;
+        margeVoitureBas = rectVoiture.height * 0.05;
+    }
+
     const margeObstacleX = rectObstacle.width * 0.2;
     const margeObstacleY = rectObstacle.height * 0.2;
 
@@ -214,14 +239,16 @@ function remplirTableauScores(corps, surlignerActuel) {
 
 function enregistrerScore(scoreFinal) {
     scoresSession.push({ pseudo: pseudoJoueur, score: scoreFinal });
-    scoresSession.sort((a, b) => b.score - a.score);
+    scoresSession.sort(function (a, b) {
+        return b.score - a.score;
+    });
     scoresSession = scoresSession.slice(0, 5);
     localStorage.setItem('meilleursScores', JSON.stringify(scoresSession));
     remplirTableauScores(corpsRecapScores, false);
 }
 
-function recommencerPartie(ecranFin) {
-    ecranFin.remove();
+function recommencerPartie() {
+    ecranFin.hidden = true;
 
     for (const shuriken of shurikens) {
         shuriken.supprimer();
@@ -265,15 +292,9 @@ function recommencerPartie(ecranFin) {
 function afficherFinPartie() {
     enregistrerScore(scoreAffiche);
 
-    const ecranFin = document.createElement('div');
-    ecranFin.className = 'ecran-fin';
-
-    const boite = document.createElement('div');
-    boite.className = 'boite-fin';
-
-    const titre = document.createElement('h2');
-    titre.textContent = 'Perdu !';
-    boite.appendChild(titre);
+    while (resumeFin.firstChild) {
+        resumeFin.removeChild(resumeFin.firstChild);
+    }
 
     const resumePartie = {
         Joueur: pseudoJoueur,
@@ -283,85 +304,26 @@ function afficherFinPartie() {
     for (const cle in resumePartie) {
         const p = document.createElement('p');
         p.textContent = `${cle} : ${resumePartie[cle]}`;
-        boite.appendChild(p);
+        resumeFin.appendChild(p);
     }
 
-    const titreTableau = document.createElement('h3');
-    titreTableau.className = 'titre-classement';
-    titreTableau.textContent = 'Meilleurs scores';
-    boite.appendChild(titreTableau);
-
-    const tableau = document.createElement('table');
-    tableau.className = 'tableau-scores';
-
-    const entete = document.createElement('thead');
-    const ligneEntete = document.createElement('tr');
-    const colonnes = ['#', 'Pseudo', 'Score'];
-    for (const nomColonne of colonnes) {
-        const th = document.createElement('th');
-        th.textContent = nomColonne;
-        ligneEntete.appendChild(th);
-    }
-    entete.appendChild(ligneEntete);
-    tableau.appendChild(entete);
-
-    const corpsTableau = document.createElement('tbody');
-    remplirTableauScores(corpsTableau, true);
-    tableau.appendChild(corpsTableau);
-    boite.appendChild(tableau);
-
-    const boutonsFin = document.createElement('div');
-    boutonsFin.className = 'actions-fin';
-
-    const boutonRejouer = document.createElement('button');
-    boutonRejouer.className = 'bouton-fin';
-    boutonRejouer.type = 'button';
-    boutonRejouer.textContent = 'Rejouer';
-    boutonRejouer.addEventListener('click', () => {
-        recommencerPartie(ecranFin);
-    });
-
-    const lienMenu = document.createElement('a');
-    lienMenu.className = 'bouton-fin';
-    lienMenu.href = './index.html';
-    lienMenu.textContent = 'Menu';
-
-    boutonsFin.appendChild(boutonRejouer);
+    remplirTableauScores(corpsFinScores, true);
 
     if (niveau === 1) {
-        const boutonNiveau2 = document.createElement('button');
-        boutonNiveau2.className = 'bouton-fin';
-        boutonNiveau2.type = 'button';
-
         if (scoreAffiche >= 3000) {
-            boutonNiveau2.textContent = 'Niveau 2 (Nuit)';
-            boutonNiveau2.addEventListener('click', () => {
-                appliquerNiveau(2);
-                recommencerPartie(ecranFin);
-            });
+            boutonNiveau.disabled = false;
+            boutonNiveau.textContent = 'Niveau 2 (Nuit)';
         } else {
             const reste = 3000 - scoreAffiche;
-            boutonNiveau2.disabled = true;
-            boutonNiveau2.textContent = `Niveau 2 (${reste} pts restants)`;
+            boutonNiveau.disabled = true;
+            boutonNiveau.textContent = `Niveau 2 (${reste} pts restants)`;
         }
-
-        boutonsFin.appendChild(boutonNiveau2);
-    } else if (niveau === 2) {
-        const boutonNiveau1 = document.createElement('button');
-        boutonNiveau1.className = 'bouton-fin';
-        boutonNiveau1.type = 'button';
-        boutonNiveau1.textContent = 'Niveau 1';
-        boutonNiveau1.addEventListener('click', () => {
-            appliquerNiveau(1);
-            recommencerPartie(ecranFin);
-        });
-        boutonsFin.appendChild(boutonNiveau1);
+    } else {
+        boutonNiveau.disabled = false;
+        boutonNiveau.textContent = 'Niveau 1';
     }
 
-    boutonsFin.appendChild(lienMenu);
-    boite.appendChild(boutonsFin);
-    ecranFin.appendChild(boite);
-    ecranJeu.appendChild(ecranFin);
+    ecranFin.hidden = false;
 }
 
 function perdreVie() {
@@ -374,7 +336,9 @@ function perdreVie() {
     }
 
     voiture.classList.add('touchee');
-    setTimeout(() => voiture.classList.remove('touchee'), 600);
+    setTimeout(function () {
+        voiture.classList.remove('touchee');
+    }, 600);
 
     if (vies <= 0) {
         partieFinie = true;
@@ -425,7 +389,10 @@ function boucleJeu(tempsActuel) {
 
     const hauteurEcran = ecranJeu.clientHeight;
     const progression = (vitesseScore - 5) / 50;
-    const bonusNiveau = niveau === 2 ? 1.2 : 1;
+    let bonusNiveau = 1;
+    if (niveau === 2) {
+        bonusNiveau = 1.2;
+    }
     const vitesseChute = (Math.max(hauteurEcran * 0.65, 450) + Math.max(hauteurEcran * 0.65, 480) * progression) * bonusNiveau;
     const intervalleShuriken = 0.85 - 0.5 * progression;
 

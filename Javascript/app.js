@@ -15,13 +15,18 @@ let sonCoupe = localStorage.getItem('sonCoupe') === 'true';
 function majSon(coupe) {
     musique.volume = 0.25;
     musique.muted = coupe;
-    iconeVolume.src = coupe ? '../asset/sonMute.png' : '../asset/sonActive.png';
-    iconeVolume.alt = coupe ? 'Son coupé' : 'Son activé';
+    if (coupe) {
+        iconeVolume.src = '../asset/sonMute.png';
+        iconeVolume.alt = 'Son coupé';
+    } else {
+        iconeVolume.src = '../asset/sonActive.png';
+        iconeVolume.alt = 'Son activé';
+    }
 }
 
 majSon(sonCoupe);
 
-boutonVolume.addEventListener('click', () => {
+boutonVolume.addEventListener('click', function () {
     sonCoupe = !sonCoupe;
     localStorage.setItem('sonCoupe', String(sonCoupe));
     majSon(sonCoupe);
@@ -31,14 +36,18 @@ boutonVolume.addEventListener('click', () => {
 });
 
 if (!bouttonJouer) {
-    musique.play().catch(() => {
-        document.addEventListener('click', () => musique.play(), { once: true });
-        document.addEventListener('keydown', () => musique.play(), { once: true });
+    musique.play().catch(function () {
+        document.addEventListener('click', function () {
+            musique.play();
+        }, { once: true });
+        document.addEventListener('keydown', function () {
+            musique.play();
+        }, { once: true });
     });
 }
 
 if (bouttonJouer) {
-    bouttonJouer.addEventListener('click', () => {
+    bouttonJouer.addEventListener('click', function () {
         bouttonJouer.hidden = true;
         actionsMenu.hidden = false;
         flou.classList.add('sans-flou');
@@ -47,11 +56,11 @@ if (bouttonJouer) {
 }
 
 if (panneauRegles) {
-    panneauRegles.addEventListener('toggle', () => {
+    panneauRegles.addEventListener('toggle', function () {
         flou.classList.toggle('sans-flou', !panneauRegles.open);
     });
 
-    boutonFermerRegles.addEventListener('click', () => {
+    boutonFermerRegles.addEventListener('click', function () {
         panneauRegles.open = false;
     });
 }
@@ -75,11 +84,11 @@ if (formPseudo) {
         champPseudo.value = ancienPseudo;
     }
 
-    champPseudo.addEventListener('input', () => {
+    champPseudo.addEventListener('input', function () {
         erreurPseudo.hidden = true;
     });
 
-    formPseudo.addEventListener('submit', (event) => {
+    formPseudo.addEventListener('submit', function (event) {
         event.preventDefault();
         const resultat = validerPseudo(champPseudo.value);
 
