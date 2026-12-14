@@ -34,61 +34,51 @@ const bolsRiz = [];
 const bonusRiz = [];
 let scoresSession = JSON.parse(localStorage.getItem('meilleursScores')) || [];
 
-function ObjetRoute(type, indiceVoie, vitesse) {
+function ObjetRoute(type, indiceVoie, vitesse, element) {
     this.type = type;
     this.indiceVoie = indiceVoie;
     this.vitesse = vitesse;
     this.y = -90;
-    this.angle = type === 'shuriken' ? Math.random() * 360 : 0;
-    this.element = this.creerElement();
-    this.appliquerPosition();
+    this.angle = 0;
+    this.element = element;
 }
 
-ObjetRoute.prototype.creerElement = function () {
-    const img = document.createElement('img');
-
+ObjetRoute.prototype.avancer = function (dt) {
+    this.y += this.vitesse * dt;
     if (this.type === 'shuriken') {
-        img.src = '../asset/shuriken.png';
-        img.className = 'shuriken-jeu';
-        img.style.left = `${voies[this.indiceVoie]}%`;
-    } else if (this.type === 'bambou') {
-        img.src = '../asset/bambou.png';
-        img.className = 'bambou-jeu';
-        const milieu = (voies[this.indiceVoie] + voies[this.indiceVoie + 1]) / 2;
-        img.style.left = `${milieu}%`;
-    } else {
-        img.src = '../asset/riz.png';
-        img.className = 'riz-jeu';
-        img.style.left = `${voies[this.indiceVoie]}%`;
-    }
-
-    ecranJeu.appendChild(img);
-    return img;
-};
-
-ObjetRoute.prototype.appliquerPosition = function () {
-    if (this.type === 'shuriken') {
+        this.angle = (this.angle + 360 * dt) % 360;
         this.element.style.transform = `translate(-50%, ${this.y}px) rotate(${this.angle}deg)`;
     } else {
         this.element.style.transform = `translate(-50%, ${this.y}px)`;
     }
 };
 
-ObjetRoute.prototype.mettreAJour = function (dt) {
-    this.y += this.vitesse * dt;
-    if (this.type === 'shuriken') {
-        this.angle = (this.angle + 360 * dt) % 360;
-    }
-    this.appliquerPosition();
-};
-
-ObjetRoute.prototype.estHorsEcran = function (hauteurEcran) {
-    return this.y > hauteurEcran + 100;
-};
-
 ObjetRoute.prototype.supprimer = function () {
     this.element.remove();
 };
+
+function creerObjet(type, indiceVoie, vitesse) {
+    const img = document.createElement('img');
+
+    if (type === 'shuriken') {
+        img.src = '../asset/shuriken.png';
+        img.className = 'shuriken-jeu';
+        img.style.left = `${voies[indiceVoie]}%`;
+    } else if (type === 'bambou') {
+        img.src = '../asset/bambou.png';
+        img.className = 'bambou-jeu';
+        const milieu = (voies[indiceVoie] + voies[indiceVoie + 1]) / 2;
+        img.style.left = `${milieu}%`;
+    } else {
+        img.src = '../asset/riz.png';
+        img.className = 'riz-jeu';
+        img.style.left = `${voies[indiceVoie]}%`;
+    }
+
+    img.style.transform = 'translate(-50%, -90px)';
+    ecranJeu.appendChild(img);
+    return new ObjetRoute(type, indiceVoie, vitesse, img);
+}
 
 function appliquerNiveau(numNiveau) {
     niveau = numNiveau;
@@ -395,17 +385,17 @@ function perdreVie() {
 
 function creerShuriken(vitesseChute) {
     const indiceVoie = Math.floor(Math.random() * voies.length);
-    shurikens.push(new ObjetRoute('shuriken', indiceVoie, vitesseChute));
+    shurikens.push(creerObjet('shuriken', indiceVoie, vitesseChute));
 }
 
 function creerBambou(vitesseChute) {
     const indiceVoie = Math.floor(Math.random() * (voies.length - 1));
-    shurikens.push(new ObjetRoute('bambou', indiceVoie, vitesseChute * 0.9));
+    shurikens.push(creerObjet('bambou', indiceVoie, vitesseChute * 0.9));
 }
 
 function creerBolRiz(vitesseChute) {
     const indiceVoie = Math.floor(Math.random() * voies.length);
-    bolsRiz.push(new ObjetRoute('riz', indiceVoie, vitesseChute * 0.85));
+    bolsRiz.push(creerObjet('riz', indiceVoie, vitesseChute * 0.85));
 }
 
 function boucleJeu(tempsActuel) {
@@ -457,14 +447,14 @@ function boucleJeu(tempsActuel) {
 
     for (let i = shurikens.length - 1; i >= 0; i--) {
         const shuriken = shurikens[i];
-        shuriken.mettreAJour(dt);
+        shuriken.avancer(dt);
 
         if (aCollision(voiture, shuriken.element)) {
             shuriken.supprimer();
             shurikens.splice(i, 1);
             perdreVie();
             if (partieFinie) return;
-        } else if (shuriken.estHorsEcran(hauteurEcran)) {
+        } else if (shuriken.y > hauteurEcran + 100) {
             shuriken.supprimer();
             shurikens.splice(i, 1);
         }
@@ -472,7 +462,7 @@ function boucleJeu(tempsActuel) {
 
     for (let i = bolsRiz.length - 1; i >= 0; i--) {
         const riz = bolsRiz[i];
-        riz.mettreAJour(dt);
+        riz.avancer(dt);
 
         if (aCollision(voiture, riz.element)) {
             riz.supprimer();
@@ -483,7 +473,7 @@ function boucleJeu(tempsActuel) {
                 sonRiz.currentTime = 0;
                 sonRiz.play();
             }
-        } else if (riz.estHorsEcran(hauteurEcran)) {
+        } else if (riz.y > hauteurEcran + 100) {
             riz.supprimer();
             bolsRiz.splice(i, 1);
         }
