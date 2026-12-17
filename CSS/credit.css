@@ -122,7 +122,7 @@ body {
 
 @font-face {
     font-family: 'PoliceChine';
-    src: url('../font/Oriental\ Chicken.ttf');
+    src: url('../font/Oriental Chicken.ttf') format('truetype');
     font-weight: normal;
     font-style: normal;
 }

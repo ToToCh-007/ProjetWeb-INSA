@@ -5,7 +5,8 @@ const actionsMenu = document.getElementById('actionsMenu');
 const formPseudo = document.getElementById('formPseudo');
 const champPseudo = document.getElementById('champPseudo');
 const erreurPseudo = document.getElementById('erreurPseudo');
-const panneauRegles = document.querySelector('.panneau-regles');
+const boutonRegles = document.getElementById('boutonRegles');
+const panneauRegles = document.getElementById('panneauRegles');
 const boutonFermerRegles = document.getElementById('fermerRegles');
 const boutonVolume = document.getElementById('boutonVolume');
 const iconeVolume = boutonVolume.querySelector('img');
@@ -35,15 +36,19 @@ boutonVolume.addEventListener('click', function () {
     }
 });
 
+// Sur les pages sans bouton "JOUER" (jeu et crédits), certains navigateurs
+// bloquent la musique tant qu'il n'y a pas eu de clic ou de touche appuyée.
 if (!bouttonJouer) {
-    musique.play().catch(function () {
-        document.addEventListener('click', function () {
+    function lancerMusique() {
+        if (!sonCoupe && musique.paused) {
             musique.play();
-        }, { once: true });
-        document.addEventListener('keydown', function () {
-            musique.play();
-        }, { once: true });
-    });
+        }
+        document.removeEventListener('click', lancerMusique);
+        document.removeEventListener('keydown', lancerMusique);
+    }
+
+    document.addEventListener('click', lancerMusique);
+    document.addEventListener('keydown', lancerMusique);
 }
 
 if (bouttonJouer) {
@@ -55,27 +60,34 @@ if (bouttonJouer) {
     });
 }
 
-if (panneauRegles) {
-    panneauRegles.addEventListener('toggle', function () {
-        flou.classList.toggle('sans-flou', !panneauRegles.open);
+if (boutonRegles && panneauRegles) {
+    boutonRegles.addEventListener('click', function () {
+        panneauRegles.hidden = false;
+        flou.classList.remove('sans-flou');
     });
 
     boutonFermerRegles.addEventListener('click', function () {
-        panneauRegles.open = false;
+        panneauRegles.hidden = true;
+        flou.classList.add('sans-flou');
     });
 }
 
 function validerPseudo(texte) {
-    if (texte === '') {
+    // On retire les espaces inutiles au début et à la fin du pseudo
+    const pseudoPropre = texte.trim();
+
+    if (pseudoPropre === '') {
         return { valide: true, valeur: 'Invité' };
     }
 
-    const formatValide = /^[a-zA-Z0-9À-ÿ _-]+$/;
-    if (!formatValide.test(texte)) {
-        return { valide: false, message: 'Utilise uniquement des lettres, chiffres, espaces, - ou _.' };
+    const caracteresAutorises = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789éèêëàâäîïôöùûüçÉÈÊËÀÂÄÎÏÔÖÙÛÜÇ _-';
+    for (const caractere of pseudoPropre) {
+        if (!caracteresAutorises.includes(caractere)) {
+            return { valide: false, message: 'Utilise uniquement des lettres, chiffres, espaces, - ou _.' };
+        }
     }
 
-    return { valide: true, valeur: texte };
+    return { valide: true, valeur: pseudoPropre };
 }
 
 if (formPseudo) {
