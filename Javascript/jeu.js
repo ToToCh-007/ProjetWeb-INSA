@@ -32,13 +32,16 @@ let tempsPrecedent = performance.now();
 let delaiShuriken = 0.6;
 let delaiRiz = 9 + Math.random() * 6;
 let vies = viesInitiales;
+// Tableau contenant les images de pneus affichées en haut à gauche
 let iconesVies = Array.from(zoneVies.querySelectorAll('img'));
 
 const shurikens = [];
 const bolsRiz = [];
 const bonusRiz = [];
+// Classement sauvegardé dans le navigateur (localStorage)
 let scoresSession = JSON.parse(localStorage.getItem('meilleursScores')) || [];
 
+// Constructeur d'objet personnalisé pour les éléments qui tombent (shuriken, bambou, riz)
 function ObjetRoute(type, indiceVoie, vitesse, element) {
     this.type = type;
     this.indiceVoie = indiceVoie;
@@ -48,6 +51,7 @@ function ObjetRoute(type, indiceVoie, vitesse, element) {
     this.element = element;
 }
 
+// Méthodes partagées via le prototype
 ObjetRoute.prototype.avancer = function (dt) {
     this.y += this.vitesse * dt;
     if (this.type === 'shuriken') {
@@ -132,7 +136,8 @@ boutonNiveau.addEventListener('click', function () {
 document.addEventListener('keydown', function (event) {
     if (partieFinie || event.repeat) return;
 
-    if (event.key === 'p' || event.key === 'P') {
+    if (event.code === 'Space') {
+        event.preventDefault();
         basculerPause();
         return;
     }
@@ -175,10 +180,12 @@ function aCollision(elVoiture, elObstacle) {
     const rectVoiture = elVoiture.getBoundingClientRect();
     const rectObstacle = elObstacle.getBoundingClientRect();
 
+    // On réduit un peu la zone de collision par rapport aux bords transparents des images
     let margeVoitureX = rectVoiture.width * 0.18;
     let margeVoitureHaut = rectVoiture.height * 0.14;
     let margeVoitureBas = rectVoiture.height * 0.14;
 
+    // Au niveau 2, l'image carNuit.png inclut les phares en haut : on augmente la marge haute
     if (niveau === 2) {
         margeVoitureX = rectVoiture.width * 0.3;
         margeVoitureHaut = rectVoiture.height * 0.52;
@@ -249,6 +256,8 @@ function enregistrerScore(scoreFinal) {
 
 function recommencerPartie() {
     ecranFin.hidden = true;
+    menuPause.hidden = true;
+    enPause = false;
 
     for (const shuriken of shurikens) {
         shuriken.supprimer();
@@ -278,6 +287,7 @@ function recommencerPartie() {
     while (compteur < viesInitiales) {
         const img = document.createElement('img');
         img.src = '../asset/pneu.png';
+        img.alt = 'Vie';
         zoneVies.appendChild(img);
         iconesVies.push(img);
         compteur++;
@@ -365,10 +375,14 @@ function creerBolRiz(vitesseChute) {
 function boucleJeu(tempsActuel) {
     if (partieFinie || enPause) return;
 
+    // dt = temps écoulé depuis l'image précédente (en secondes), pour une vitesse identique sur tous les écrans.
+    // On le limite à 0,1s pour éviter un gros saut si le joueur change d'onglet.
     let dt = (tempsActuel - tempsPrecedent) / 1000;
     if (dt > 0.1) dt = 0.1;
     tempsPrecedent = tempsActuel;
 
+    // On parcourt les tableaux à l'envers quand on supprime des éléments avec splice()
+    // afin de ne pas décaler les indices des éléments restants.
     if (bonusRiz.length > 0) {
         for (let i = bonusRiz.length - 1; i >= 0; i--) {
             bonusRiz[i] -= dt;
@@ -388,12 +402,14 @@ function boucleJeu(tempsActuel) {
     }
 
     const hauteurEcran = ecranJeu.clientHeight;
+    // progression passe de 0 (début) à 1 (vitesse max), ce qui peut doubler la vitesse de chute
     const progression = (vitesseScore - 5) / 50;
     let bonusNiveau = 1;
     if (niveau === 2) {
         bonusNiveau = 1.2;
     }
-    const vitesseChute = (Math.max(hauteurEcran * 0.65, 450) + Math.max(hauteurEcran * 0.65, 480) * progression) * bonusNiveau;
+    const vitesseDepart = Math.max(hauteurEcran * 0.65, 450);
+    const vitesseChute = vitesseDepart * (1 + progression) * bonusNiveau;
     const intervalleShuriken = 0.85 - 0.5 * progression;
 
     delaiShuriken -= dt;

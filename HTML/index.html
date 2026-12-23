@@ -18,13 +18,17 @@
 						<p id="erreurPseudo" class="erreur-pseudo" hidden></p>
 						<button class="bouton-menu" type="submit">Conduire</button>
 					</form>
-					<details class="panneau-regles">
-						<summary class="bouton-menu">Règles</summary>
-						<p>Déplacez-vous horizontalement et évitez les shurikens qui apparaissent sur la route. Vous avez 4 points de vie : ne crevez pas vos 4 pneus !</p>
-						<button id="fermerRegles" class="bouton-menu fermer-regles" type="button">Compris !</button>
-					</details>
+					<button id="boutonRegles" class="bouton-menu" type="button">Règles</button>
 					<a class="bouton-menu" href="./credit.html">Crédits</a>
 				</div>
+			</div>
+		</div>
+		<div id="panneauRegles" class="panneau-regles" hidden>
+			<div class="boite-regles">
+				<h2>Règles</h2>
+				<p>Déplacez la voiture avec les flèches gauche et droite pour éviter les shurikens (et les bambous au niveau 2).</p>
+				<p>Vous avez 4 pneus (points de vie). Ramassez les bols de riz pour multiplier votre score et atteindre 3 000 points pour débloquer le niveau 2 ! Appuyez sur Espace pour mettre en pause.</p>
+				<button id="fermerRegles" class="bouton-menu fermer-regles" type="button">Compris !</button>
 			</div>
 		</div>
 		<button id="boutonVolume" class="bouton-volume" type="button">
