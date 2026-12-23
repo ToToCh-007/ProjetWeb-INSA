@@ -3,6 +3,7 @@ const affichageMultiplicateur = document.getElementById('valeurMultiplicateur');
 const affichageChrono = document.getElementById('chronoBonus');
 const effetVitesse = document.getElementById('effetVitesse');
 const sonShuriken = document.getElementById('sonShuriken');
+const sonBambou = document.getElementById('sonBambou');
 const sonRiz = document.getElementById('sonRiz');
 const menuPause = document.getElementById('menuPause');
 const boutonReprendre = document.getElementById('boutonReprendre');
@@ -336,13 +337,18 @@ function afficherFinPartie() {
     ecranFin.hidden = false;
 }
 
-function perdreVie() {
+function perdreVie(typeObstacle) {
     vies--;
     iconesVies.pop().remove();
 
     if (localStorage.getItem('sonCoupe') !== 'true') {
-        sonShuriken.currentTime = 0;
-        sonShuriken.play();
+        if (typeObstacle === 'bambou') {
+            sonBambou.currentTime = 0;
+            sonBambou.play();
+        } else {
+            sonShuriken.currentTime = 0;
+            sonShuriken.play();
+        }
     }
 
     voiture.classList.add('touchee');
@@ -435,7 +441,7 @@ function boucleJeu(tempsActuel) {
         if (aCollision(voiture, shuriken.element)) {
             shuriken.supprimer();
             shurikens.splice(i, 1);
-            perdreVie();
+            perdreVie(shuriken.type);
             if (partieFinie) return;
         } else if (shuriken.y > hauteurEcran + 100) {
             shuriken.supprimer();
